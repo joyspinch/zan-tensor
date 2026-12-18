@@ -1,0 +1,27 @@
+{
+  "byte_decoder": {
+    "arc": true,
+    "out": "tests/conformance/byte_decoder.out",
+    "src": "tests/conformance/byte_decoder.zan"
+  },
+  "opt_wave14_comprehensive": {
+    "arc": true,
+    "out": "tests/conformance/opt_wave14_comprehensive.out",
+    "src": "tests/conformance/opt_wave14_comprehensive.zan"
+  },
+  "opt_wave24_core": {
+    "arc": true,
+    "out": "tests/conformance/opt_wave24_core.out",
+    "src": "tests/conformance/opt_wave24_core.zan"
+  },
+  "tensor_ops": {
+    "arc": true,
+    "out": "tests/conformance/tensor_ops.out",
+    "src": "tests/conformance/tensor_ops.zan"
+  },
+  "weight_formats": {
+    "arc": true,
+    "out": "tests/conformance/weight_formats.out",
+    "src": "tests/conformance/weight_formats.zan"
+  }
+}
