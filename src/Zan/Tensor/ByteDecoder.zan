@@ -171,7 +171,7 @@ public class ByteDecoder {
                     dot = dot + qBuf[j] * kCache[kOff + j];
                 }
                 float sc = dot * scale;
-                if ((NativeMemory.AsI32(sc) & 2139095040) == 2139095040) {
+                if ((BitConverter.SingleToInt32Bits(sc) & 2139095040) == 2139095040) {
                     throw new ArgumentException("non-finite byte decoder value in attention scores");
                 }
                 scoresBuf[t] = sc;
@@ -217,7 +217,7 @@ public class ByteDecoder {
                 for (int j = 0; j < width; j = j + 1) {
                     logit = logit + resBuf[j] * lmW[rOff + j];
                 }
-                if ((NativeMemory.AsI32(logit) & 2139095040) == 2139095040) {
+                if ((BitConverter.SingleToInt32Bits(logit) & 2139095040) == 2139095040) {
                     throw new ArgumentException("non-finite byte decoder value in logits");
                 }
                 if (id == 0) {
@@ -326,7 +326,7 @@ public class ByteDecoder {
 
     private static void RequireFinite(Tensor tensor, string name) {
         for (int i = 0; i < tensor.data.Length; i = i + 1) {
-            if ((NativeMemory.AsI32(tensor.data[i]) & 2139095040) == 2139095040) {
+            if ((BitConverter.SingleToInt32Bits(tensor.data[i]) & 2139095040) == 2139095040) {
                 throw new ArgumentException("non-finite byte decoder value in " + name);
             }
         }

@@ -835,15 +835,13 @@ public class TensorMath {
         shape.Add(n);
         shape.Add(dim);
         float[] res = new float[(int)totalElems];
-        nint srcPtr = (nint)table.data;
-        nint dstPtr = (nint)res;
         for (int i = 0; i < n; i = i + 1) {
             int row = indices[i];
             if (row < 0 || row >= vocab) {
                 throw new ArgumentException("TensorMath.GatherRows: row index out of range");
             }
-            if (rowBytesL > 0L) {
-                NativeMemory.Copy(dstPtr + (nint)((long)i * rowBytesL), srcPtr + (nint)((long)row * rowBytesL), (int)rowBytesL);
+            if (dim > 0) {
+                Array.Copy(table.data, row * dim, res, i * dim, dim);
             }
         }
         return new Tensor(shape, res);
@@ -880,10 +878,10 @@ public class TensorMath {
         shape[0] = (int)(rowsA + rowsB);
         float[] res = new float[(int)totalElems];
         if (elemsA > 0L) {
-            NativeMemory.Copy((nint)res, (nint)a.data, (int)(elemsA * 4L));
+            Array.Copy(a.data, 0, res, 0, (int)elemsA);
         }
         if (elemsB > 0L) {
-            NativeMemory.Copy((nint)res + (nint)(elemsA * 4L), (nint)b.data, (int)(elemsB * 4L));
+            Array.Copy(b.data, 0, res, (int)elemsA, (int)elemsB);
         }
         return new Tensor(shape, res);
     }

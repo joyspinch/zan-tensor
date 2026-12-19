@@ -37,7 +37,7 @@ public class SafeTensorsReader {
             throw new Exception("safetensors header length out of range: " + Convert.ToString(headerLen));
         }
         string headerText = Encoding.GetString(file, 8, (int)headerLen);
-        if (headerText.Length != headerLen || NativeMemory.Compare((nint)file + 8, (nint)headerText, (int)headerLen) != 0) {
+        if (headerText.Length != headerLen || !Buffer.SequenceEqual(file, 8, headerText, 0, (int)headerLen)) {
             throw new Exception("safetensors header is not valid UTF-8");
         }
         JsonDoc doc = JsonDoc.Parse(headerText);

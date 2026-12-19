@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Interop;
 
 namespace Zan.Tensor;
 
@@ -183,8 +182,12 @@ public class WeightFile {
         byte[] raw = this.file;
 
         if (dt == "F32") {
-            if (n > 0) {
-                NativeMemory.Copy((nint)out2, (nint)raw + (nint)start, (nint)needBytes);
+            int p = start;
+            for (int i = 0; i < n; i = i + 1) {
+                int bits = (raw[p] & 255) | ((raw[p + 1] & 255) << 8)
+                         | ((raw[p + 2] & 255) << 16) | ((raw[p + 3] & 255) << 24);
+                out2[i] = BitConverter.Int32BitsToSingle(bits);
+                p = p + 4;
             }
             return new Tensor(info.shape, out2);
         }
@@ -201,7 +204,7 @@ public class WeightFile {
             int p = start;
             for (int i = 0; i < n; i = i + 1) {
                 int bits = (raw[p] & 255) | ((raw[p + 1] & 255) << 8);
-                out2[i] = NativeMemory.AsF32(bits << 16);
+                out2[i] = BitConverter.Int32BitsToSingle(bits << 16);
                 p = p + 2;
             }
             return new Tensor(info.shape, out2);
