@@ -9,7 +9,7 @@ namespace Zan.Tensor;
 //
 // 越界一律当场抛：截断的输入如果读出垃圾值再往下走，症状会漂到很远的地方
 // （形状对不上、数值全是 NaN），比当场报错难查得多。
-public class BinaryReader {
+internal class BinaryReader {
     public byte[] buf;
     public int pos;
     public int len;
