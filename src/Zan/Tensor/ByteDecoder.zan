@@ -316,10 +316,11 @@ public class ByteDecoder {
         }
         long cursor = 0L;
         for (int i = 0; i < weights.tensors.Count; i = i + 1) {
-            if (!ends.ContainsKey(cursor)) {
+            long nextCursor = 0L;
+            if (!ends.TryGetValue(cursor, out nextCursor)) {
                 throw new ArgumentException("byte decoder tensor data must be contiguous and nonoverlapping");
             }
-            cursor = ends[cursor];
+            cursor = nextCursor;
         }
         if (cursor != dataLength) { throw new ArgumentException("unindexed byte decoder checkpoint data"); }
     }
