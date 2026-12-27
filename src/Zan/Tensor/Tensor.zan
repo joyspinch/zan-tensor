@@ -159,7 +159,7 @@ public class Tensor {
         if (n > 0) {
             Array.Copy(this.data, 0, buf, 0, n);
         }
-        return new Tensor(this.Shape(), buf);
+        return Tensor.WrapUnchecked(this.Shape(), buf);
     }
 
     // 改形状：元素总数必须一致。**共享底层数据**（视图语义），
@@ -168,7 +168,7 @@ public class Tensor {
         return new Tensor(newShape, this.data);
     }
 
-    // 二维转置：返回新张量（16x16 分块提升缓存局部性），形状 (m,n) → (n,m)。
+    // 二维转置：返回新张量（16x16 分块 + 指针直访消边界检查），形状 (m,n) → (n,m)。
     public Tensor Transpose2D() {
         if (this.shape.Count != 2) {
             throw new ArgumentException("Tensor.Transpose2D: rank " + Convert.ToString(this.shape.Count) + " != 2");
@@ -180,10 +180,15 @@ public class Tensor {
             throw new ArgumentException("Tensor.Transpose2D: element count overflow");
         }
         List<int> outShape = new List<int>();
+        outShape.Reserve(2);
         outShape.Add(n);
         outShape.Add(m);
         float[] res = new float[(int)total];
         float[] src = this.data;
+        nint sp = (nint)src;
+        nint dp = (nint)res;
+        long mL = (long)m;
+        long nL = (long)n;
         for (int ii = 0; ii < m; ii = ii + 16) {
             int iEnd = ii + 16;
             if (iEnd > m) { iEnd = m; }
@@ -191,14 +196,15 @@ public class Tensor {
                 int jEnd = jj + 16;
                 if (jEnd > n) { jEnd = n; }
                 for (int i = ii; i < iEnd; i = i + 1) {
-                    int srcRow = i * n;
+                    long srcRow = (long)i * nL;
+                    long iL = (long)i;
                     for (int j = jj; j < jEnd; j = j + 1) {
-                        res[j * m + i] = src[srcRow + j];
+                        NativeMemory.At<float>(dp, (long)j * mL + iL) = NativeMemory.At<float>(sp, srcRow + (long)j);
                     }
                 }
             }
         }
-        return new Tensor(outShape, res);
+        return Tensor.WrapUnchecked(outShape, res);
     }
 
     // 沿某一维切一段（按连续块 memcpy）。start 允许为负（从末尾数）。
@@ -250,7 +256,7 @@ public class Tensor {
                 Array.Copy(this.data, (int)srcBase, res, (int)dstBase, chunkElems);
             }
         }
-        return new Tensor(outShape, res);
+        return Tensor.WrapUnchecked(outShape, res);
     }
 
     // 可读摘要："shape[2,3] = [1, 2, 3, ...]"（元素多时截断）。

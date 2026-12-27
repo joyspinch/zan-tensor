@@ -9,11 +9,13 @@ namespace Zan.Tensor;
 // 每一个值都能被 f32 精确表示，所以转成 f32 无损。
 public class FloatBits {
     // 32 位 IEEE-754 位型 → float（编译器内建 bitcast，零开销）。
+    [AlwaysInline]
     public static float FromF32Bits(long bits) {
         return BitConverter.Int32BitsToSingle((int)bits);
     }
 
     // 16 位 IEEE-754（半精度）位型 → float。
+    [AlwaysInline]
     public static float FromF16Bits(int bits) {
         int sign = (bits >> 15) & 1;
         int exp = (bits >> 10) & 31;
@@ -42,6 +44,7 @@ public class FloatBits {
     }
 
     // bfloat16：位型就是 f32 的高 16 位（左移 16 位即得 f32 位型）。
+    [AlwaysInline]
     public static float FromBF16Bits(int bits) {
         return BitConverter.Int32BitsToSingle(bits << 16);
     }

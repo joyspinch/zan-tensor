@@ -20,16 +20,20 @@ public class TensorMath {
         nint rp = (nint)res;
         int i = 0;
         for (; i + 7 < n; i = i + 8) {
-            nint off = (nint)((long)i * 4L);
-            Span<float> sa = new Span<float>(ap + off, 8);
-            Span<float> sb = new Span<float>(bp + off, 8);
-            Span<float> sr = new Span<float>(rp + off, 8);
-            sr[0] = sa[0] + sb[0]; sr[1] = sa[1] + sb[1];
-            sr[2] = sa[2] + sb[2]; sr[3] = sa[3] + sb[3];
-            sr[4] = sa[4] + sb[4]; sr[5] = sa[5] + sb[5];
-            sr[6] = sa[6] + sb[6]; sr[7] = sa[7] + sb[7];
+            long i0 = (long)i;
+            NativeMemory.At<float>(rp, i0)     = NativeMemory.At<float>(ap, i0)     + NativeMemory.At<float>(bp, i0);
+            NativeMemory.At<float>(rp, i0 + 1L) = NativeMemory.At<float>(ap, i0 + 1L) + NativeMemory.At<float>(bp, i0 + 1L);
+            NativeMemory.At<float>(rp, i0 + 2L) = NativeMemory.At<float>(ap, i0 + 2L) + NativeMemory.At<float>(bp, i0 + 2L);
+            NativeMemory.At<float>(rp, i0 + 3L) = NativeMemory.At<float>(ap, i0 + 3L) + NativeMemory.At<float>(bp, i0 + 3L);
+            NativeMemory.At<float>(rp, i0 + 4L) = NativeMemory.At<float>(ap, i0 + 4L) + NativeMemory.At<float>(bp, i0 + 4L);
+            NativeMemory.At<float>(rp, i0 + 5L) = NativeMemory.At<float>(ap, i0 + 5L) + NativeMemory.At<float>(bp, i0 + 5L);
+            NativeMemory.At<float>(rp, i0 + 6L) = NativeMemory.At<float>(ap, i0 + 6L) + NativeMemory.At<float>(bp, i0 + 6L);
+            NativeMemory.At<float>(rp, i0 + 7L) = NativeMemory.At<float>(ap, i0 + 7L) + NativeMemory.At<float>(bp, i0 + 7L);
         }
-        for (; i < n; i = i + 1) { res[i] = ad[i] + bd[i]; }
+        for (; i < n; i = i + 1) {
+            long il = (long)i;
+            NativeMemory.At<float>(rp, il) = NativeMemory.At<float>(ap, il) + NativeMemory.At<float>(bp, il);
+        }
         return Tensor.WrapSameShape(a, res);
     }
 
@@ -43,16 +47,20 @@ public class TensorMath {
         nint rp = (nint)res;
         int i = 0;
         for (; i + 7 < n; i = i + 8) {
-            nint off = (nint)((long)i * 4L);
-            Span<float> sa = new Span<float>(ap + off, 8);
-            Span<float> sb = new Span<float>(bp + off, 8);
-            Span<float> sr = new Span<float>(rp + off, 8);
-            sr[0] = sa[0] - sb[0]; sr[1] = sa[1] - sb[1];
-            sr[2] = sa[2] - sb[2]; sr[3] = sa[3] - sb[3];
-            sr[4] = sa[4] - sb[4]; sr[5] = sa[5] - sb[5];
-            sr[6] = sa[6] - sb[6]; sr[7] = sa[7] - sb[7];
+            long i0 = (long)i;
+            NativeMemory.At<float>(rp, i0)     = NativeMemory.At<float>(ap, i0)     - NativeMemory.At<float>(bp, i0);
+            NativeMemory.At<float>(rp, i0 + 1L) = NativeMemory.At<float>(ap, i0 + 1L) - NativeMemory.At<float>(bp, i0 + 1L);
+            NativeMemory.At<float>(rp, i0 + 2L) = NativeMemory.At<float>(ap, i0 + 2L) - NativeMemory.At<float>(bp, i0 + 2L);
+            NativeMemory.At<float>(rp, i0 + 3L) = NativeMemory.At<float>(ap, i0 + 3L) - NativeMemory.At<float>(bp, i0 + 3L);
+            NativeMemory.At<float>(rp, i0 + 4L) = NativeMemory.At<float>(ap, i0 + 4L) - NativeMemory.At<float>(bp, i0 + 4L);
+            NativeMemory.At<float>(rp, i0 + 5L) = NativeMemory.At<float>(ap, i0 + 5L) - NativeMemory.At<float>(bp, i0 + 5L);
+            NativeMemory.At<float>(rp, i0 + 6L) = NativeMemory.At<float>(ap, i0 + 6L) - NativeMemory.At<float>(bp, i0 + 6L);
+            NativeMemory.At<float>(rp, i0 + 7L) = NativeMemory.At<float>(ap, i0 + 7L) - NativeMemory.At<float>(bp, i0 + 7L);
         }
-        for (; i < n; i = i + 1) { res[i] = ad[i] - bd[i]; }
+        for (; i < n; i = i + 1) {
+            long il = (long)i;
+            NativeMemory.At<float>(rp, il) = NativeMemory.At<float>(ap, il) - NativeMemory.At<float>(bp, il);
+        }
         return Tensor.WrapSameShape(a, res);
     }
 
@@ -66,16 +74,20 @@ public class TensorMath {
         nint rp = (nint)res;
         int i = 0;
         for (; i + 7 < n; i = i + 8) {
-            nint off = (nint)((long)i * 4L);
-            Span<float> sa = new Span<float>(ap + off, 8);
-            Span<float> sb = new Span<float>(bp + off, 8);
-            Span<float> sr = new Span<float>(rp + off, 8);
-            sr[0] = sa[0] * sb[0]; sr[1] = sa[1] * sb[1];
-            sr[2] = sa[2] * sb[2]; sr[3] = sa[3] * sb[3];
-            sr[4] = sa[4] * sb[4]; sr[5] = sa[5] * sb[5];
-            sr[6] = sa[6] * sb[6]; sr[7] = sa[7] * sb[7];
+            long i0 = (long)i;
+            NativeMemory.At<float>(rp, i0)     = NativeMemory.At<float>(ap, i0)     * NativeMemory.At<float>(bp, i0);
+            NativeMemory.At<float>(rp, i0 + 1L) = NativeMemory.At<float>(ap, i0 + 1L) * NativeMemory.At<float>(bp, i0 + 1L);
+            NativeMemory.At<float>(rp, i0 + 2L) = NativeMemory.At<float>(ap, i0 + 2L) * NativeMemory.At<float>(bp, i0 + 2L);
+            NativeMemory.At<float>(rp, i0 + 3L) = NativeMemory.At<float>(ap, i0 + 3L) * NativeMemory.At<float>(bp, i0 + 3L);
+            NativeMemory.At<float>(rp, i0 + 4L) = NativeMemory.At<float>(ap, i0 + 4L) * NativeMemory.At<float>(bp, i0 + 4L);
+            NativeMemory.At<float>(rp, i0 + 5L) = NativeMemory.At<float>(ap, i0 + 5L) * NativeMemory.At<float>(bp, i0 + 5L);
+            NativeMemory.At<float>(rp, i0 + 6L) = NativeMemory.At<float>(ap, i0 + 6L) * NativeMemory.At<float>(bp, i0 + 6L);
+            NativeMemory.At<float>(rp, i0 + 7L) = NativeMemory.At<float>(ap, i0 + 7L) * NativeMemory.At<float>(bp, i0 + 7L);
         }
-        for (; i < n; i = i + 1) { res[i] = ad[i] * bd[i]; }
+        for (; i < n; i = i + 1) {
+            long il = (long)i;
+            NativeMemory.At<float>(rp, il) = NativeMemory.At<float>(ap, il) * NativeMemory.At<float>(bp, il);
+        }
         return Tensor.WrapSameShape(a, res);
     }
 
@@ -89,16 +101,20 @@ public class TensorMath {
         nint rp = (nint)res;
         int i = 0;
         for (; i + 7 < n; i = i + 8) {
-            nint off = (nint)((long)i * 4L);
-            Span<float> sa = new Span<float>(ap + off, 8);
-            Span<float> sb = new Span<float>(bp + off, 8);
-            Span<float> sr = new Span<float>(rp + off, 8);
-            sr[0] = sa[0] / sb[0]; sr[1] = sa[1] / sb[1];
-            sr[2] = sa[2] / sb[2]; sr[3] = sa[3] / sb[3];
-            sr[4] = sa[4] / sb[4]; sr[5] = sa[5] / sb[5];
-            sr[6] = sa[6] / sb[6]; sr[7] = sa[7] / sb[7];
+            long i0 = (long)i;
+            NativeMemory.At<float>(rp, i0)     = NativeMemory.At<float>(ap, i0)     / NativeMemory.At<float>(bp, i0);
+            NativeMemory.At<float>(rp, i0 + 1L) = NativeMemory.At<float>(ap, i0 + 1L) / NativeMemory.At<float>(bp, i0 + 1L);
+            NativeMemory.At<float>(rp, i0 + 2L) = NativeMemory.At<float>(ap, i0 + 2L) / NativeMemory.At<float>(bp, i0 + 2L);
+            NativeMemory.At<float>(rp, i0 + 3L) = NativeMemory.At<float>(ap, i0 + 3L) / NativeMemory.At<float>(bp, i0 + 3L);
+            NativeMemory.At<float>(rp, i0 + 4L) = NativeMemory.At<float>(ap, i0 + 4L) / NativeMemory.At<float>(bp, i0 + 4L);
+            NativeMemory.At<float>(rp, i0 + 5L) = NativeMemory.At<float>(ap, i0 + 5L) / NativeMemory.At<float>(bp, i0 + 5L);
+            NativeMemory.At<float>(rp, i0 + 6L) = NativeMemory.At<float>(ap, i0 + 6L) / NativeMemory.At<float>(bp, i0 + 6L);
+            NativeMemory.At<float>(rp, i0 + 7L) = NativeMemory.At<float>(ap, i0 + 7L) / NativeMemory.At<float>(bp, i0 + 7L);
         }
-        for (; i < n; i = i + 1) { res[i] = ad[i] / bd[i]; }
+        for (; i < n; i = i + 1) {
+            long il = (long)i;
+            NativeMemory.At<float>(rp, il) = NativeMemory.At<float>(ap, il) / NativeMemory.At<float>(bp, il);
+        }
         return Tensor.WrapSameShape(a, res);
     }
 
@@ -112,15 +128,20 @@ public class TensorMath {
         nint rp = (nint)res;
         int i = 0;
         for (; i + 7 < n; i = i + 8) {
-            nint off = (nint)((long)i * 4L);
-            Span<float> sa = new Span<float>(ap + off, 8);
-            Span<float> sr = new Span<float>(rp + off, 8);
-            sr[0] = sa[0] * factor; sr[1] = sa[1] * factor;
-            sr[2] = sa[2] * factor; sr[3] = sa[3] * factor;
-            sr[4] = sa[4] * factor; sr[5] = sa[5] * factor;
-            sr[6] = sa[6] * factor; sr[7] = sa[7] * factor;
+            long i0 = (long)i;
+            NativeMemory.At<float>(rp, i0)     = NativeMemory.At<float>(ap, i0)     * factor;
+            NativeMemory.At<float>(rp, i0 + 1L) = NativeMemory.At<float>(ap, i0 + 1L) * factor;
+            NativeMemory.At<float>(rp, i0 + 2L) = NativeMemory.At<float>(ap, i0 + 2L) * factor;
+            NativeMemory.At<float>(rp, i0 + 3L) = NativeMemory.At<float>(ap, i0 + 3L) * factor;
+            NativeMemory.At<float>(rp, i0 + 4L) = NativeMemory.At<float>(ap, i0 + 4L) * factor;
+            NativeMemory.At<float>(rp, i0 + 5L) = NativeMemory.At<float>(ap, i0 + 5L) * factor;
+            NativeMemory.At<float>(rp, i0 + 6L) = NativeMemory.At<float>(ap, i0 + 6L) * factor;
+            NativeMemory.At<float>(rp, i0 + 7L) = NativeMemory.At<float>(ap, i0 + 7L) * factor;
         }
-        for (; i < n; i = i + 1) { res[i] = ad[i] * factor; }
+        for (; i < n; i = i + 1) {
+            long il = (long)i;
+            NativeMemory.At<float>(rp, il) = NativeMemory.At<float>(ap, il) * factor;
+        }
         return Tensor.WrapSameShape(a, res);
     }
 
@@ -133,15 +154,20 @@ public class TensorMath {
         nint rp = (nint)res;
         int i = 0;
         for (; i + 7 < n; i = i + 8) {
-            nint off = (nint)((long)i * 4L);
-            Span<float> sa = new Span<float>(ap + off, 8);
-            Span<float> sr = new Span<float>(rp + off, 8);
-            sr[0] = -sa[0]; sr[1] = -sa[1];
-            sr[2] = -sa[2]; sr[3] = -sa[3];
-            sr[4] = -sa[4]; sr[5] = -sa[5];
-            sr[6] = -sa[6]; sr[7] = -sa[7];
+            long i0 = (long)i;
+            NativeMemory.At<float>(rp, i0)     = -NativeMemory.At<float>(ap, i0);
+            NativeMemory.At<float>(rp, i0 + 1L) = -NativeMemory.At<float>(ap, i0 + 1L);
+            NativeMemory.At<float>(rp, i0 + 2L) = -NativeMemory.At<float>(ap, i0 + 2L);
+            NativeMemory.At<float>(rp, i0 + 3L) = -NativeMemory.At<float>(ap, i0 + 3L);
+            NativeMemory.At<float>(rp, i0 + 4L) = -NativeMemory.At<float>(ap, i0 + 4L);
+            NativeMemory.At<float>(rp, i0 + 5L) = -NativeMemory.At<float>(ap, i0 + 5L);
+            NativeMemory.At<float>(rp, i0 + 6L) = -NativeMemory.At<float>(ap, i0 + 6L);
+            NativeMemory.At<float>(rp, i0 + 7L) = -NativeMemory.At<float>(ap, i0 + 7L);
         }
-        for (; i < n; i = i + 1) { res[i] = -ad[i]; }
+        for (; i < n; i = i + 1) {
+            long il = (long)i;
+            NativeMemory.At<float>(rp, il) = -NativeMemory.At<float>(ap, il);
+        }
         return Tensor.WrapSameShape(a, res);
     }
 
@@ -152,11 +178,14 @@ public class TensorMath {
         float[] ad = a.data;
         int n = ad.Length;
         float[] res = new float[n];
+        nint ap = (nint)ad;
+        nint rp = (nint)res;
         for (int i = 0; i < n; i = i + 1) {
-            float v = ad[i];
+            long il = (long)i;
+            float v = NativeMemory.At<float>(ap, il);
             if (v < lo) { v = lo; }
             if (v > hi) { v = hi; }
-            res[i] = v;
+            NativeMemory.At<float>(rp, il) = v;
         }
         return Tensor.WrapSameShape(a, res);
     }
@@ -170,15 +199,20 @@ public class TensorMath {
         nint sp = (nint)sd;
         int i = 0;
         for (; i + 7 < n; i = i + 8) {
-            nint off = (nint)((long)i * 4L);
-            Span<float> sdst = new Span<float>(dp + off, 8);
-            Span<float> ssrc = new Span<float>(sp + off, 8);
-            sdst[0] = sdst[0] + ssrc[0]; sdst[1] = sdst[1] + ssrc[1];
-            sdst[2] = sdst[2] + ssrc[2]; sdst[3] = sdst[3] + ssrc[3];
-            sdst[4] = sdst[4] + ssrc[4]; sdst[5] = sdst[5] + ssrc[5];
-            sdst[6] = sdst[6] + ssrc[6]; sdst[7] = sdst[7] + ssrc[7];
+            long i0 = (long)i;
+            NativeMemory.At<float>(dp, i0)     = NativeMemory.At<float>(dp, i0)     + NativeMemory.At<float>(sp, i0);
+            NativeMemory.At<float>(dp, i0 + 1L) = NativeMemory.At<float>(dp, i0 + 1L) + NativeMemory.At<float>(sp, i0 + 1L);
+            NativeMemory.At<float>(dp, i0 + 2L) = NativeMemory.At<float>(dp, i0 + 2L) + NativeMemory.At<float>(sp, i0 + 2L);
+            NativeMemory.At<float>(dp, i0 + 3L) = NativeMemory.At<float>(dp, i0 + 3L) + NativeMemory.At<float>(sp, i0 + 3L);
+            NativeMemory.At<float>(dp, i0 + 4L) = NativeMemory.At<float>(dp, i0 + 4L) + NativeMemory.At<float>(sp, i0 + 4L);
+            NativeMemory.At<float>(dp, i0 + 5L) = NativeMemory.At<float>(dp, i0 + 5L) + NativeMemory.At<float>(sp, i0 + 5L);
+            NativeMemory.At<float>(dp, i0 + 6L) = NativeMemory.At<float>(dp, i0 + 6L) + NativeMemory.At<float>(sp, i0 + 6L);
+            NativeMemory.At<float>(dp, i0 + 7L) = NativeMemory.At<float>(dp, i0 + 7L) + NativeMemory.At<float>(sp, i0 + 7L);
         }
-        for (; i < n; i = i + 1) { dd[i] = dd[i] + sd[i]; }
+        for (; i < n; i = i + 1) {
+            long il = (long)i;
+            NativeMemory.At<float>(dp, il) = NativeMemory.At<float>(dp, il) + NativeMemory.At<float>(sp, il);
+        }
     }
 
     // ---- 线性代数 ----
@@ -198,8 +232,8 @@ public class TensorMath {
         return TensorMath.MatMulCpu(a, b);
     }
 
-    // CPU 矩阵乘：4×4 寄存器分块微内核 + L1 k-分块（KB=64）+ 定长 Span<float>(ptr, 4) 消边界检查，
-    // 16 浮点累加器刚好压进 4 个 SSE/XMM 向量寄存器（零栈溢出），严格保持 p=0..k-1 升序累加顺序。
+    // CPU 矩阵乘：4×4 寄存器分块微内核 + L1 k-分块（KB=64）+ 指针直访消边界检查与 Span 构造，
+    // 16 浮点累加器刚好压进 4 个 SIMD 向量寄存器，严格保持 p=0..k-1 升序累加顺序。
     public static Tensor MatMulCpu(Tensor a, Tensor b) {
         TensorMath.RequireMatrices(a, b);
         int m = a.Dim(0);
@@ -210,6 +244,7 @@ public class TensorMath {
             throw new ArgumentException("TensorMath.MatMulCpu: output size overflow");
         }
         List<int> shape = new List<int>();
+        shape.Reserve(2);
         shape.Add(m);
         shape.Add(n);
         float[] res = new float[(int)total];
@@ -218,107 +253,113 @@ public class TensorMath {
         nint aPtr = (nint)ad;
         nint bPtr = (nint)bd;
         nint rPtr = (nint)res;
+        long kL = (long)k;
+        long nL = (long)n;
+        nint kBytes = (nint)(kL * 4L);
+        nint nBytes = (nint)(nL * 4L);
         int kb = 64;
         for (int p0 = 0; p0 < k; p0 = p0 + kb) {
             int pEnd = p0 + kb;
             if (pEnd > k) { pEnd = k; }
             int pLen = pEnd - p0;
+            nint bBaseP0 = bPtr + (nint)((long)p0 * nL * 4L);
             int i = 0;
             for (; i + 3 < m; i = i + 4) {
-                int rowA0 = i * k;
-                int rowA1 = rowA0 + k;
-                int rowA2 = rowA1 + k;
-                int rowA3 = rowA2 + k;
-                Span<float> sa0 = new Span<float>(aPtr + (nint)((long)(rowA0 + p0) * 4L), pLen);
-                Span<float> sa1 = new Span<float>(aPtr + (nint)((long)(rowA1 + p0) * 4L), pLen);
-                Span<float> sa2 = new Span<float>(aPtr + (nint)((long)(rowA2 + p0) * 4L), pLen);
-                Span<float> sa3 = new Span<float>(aPtr + (nint)((long)(rowA3 + p0) * 4L), pLen);
-                int rowO0 = i * n;
-                int rowO1 = rowO0 + n;
-                int rowO2 = rowO1 + n;
-                int rowO3 = rowO2 + n;
+                nint pA0 = aPtr + (nint)(((long)i * kL + (long)p0) * 4L);
+                nint pA1 = pA0 + kBytes;
+                nint pA2 = pA1 + kBytes;
+                nint pA3 = pA2 + kBytes;
+                nint pO0 = rPtr + (nint)((long)i * nL * 4L);
+                nint pO1 = pO0 + nBytes;
+                nint pO2 = pO1 + nBytes;
+                nint pO3 = pO2 + nBytes;
                 int j = 0;
                 for (; j + 3 < n; j = j + 4) {
-                    Span<float> o0 = new Span<float>(rPtr + (nint)((long)(rowO0 + j) * 4L), 4);
-                    Span<float> o1 = new Span<float>(rPtr + (nint)((long)(rowO1 + j) * 4L), 4);
-                    Span<float> o2 = new Span<float>(rPtr + (nint)((long)(rowO2 + j) * 4L), 4);
-                    Span<float> o3 = new Span<float>(rPtr + (nint)((long)(rowO3 + j) * 4L), 4);
-                    float c00 = o0[0]; float c01 = o0[1]; float c02 = o0[2]; float c03 = o0[3];
-                    float c10 = o1[0]; float c11 = o1[1]; float c12 = o1[2]; float c13 = o1[3];
-                    float c20 = o2[0]; float c21 = o2[1]; float c22 = o2[2]; float c23 = o2[3];
-                    float c30 = o3[0]; float c31 = o3[1]; float c32 = o3[2]; float c33 = o3[3];
-                    long rowB = (long)p0 * (long)n + (long)j;
+                    long jL = (long)j;
+                    float c00 = NativeMemory.At<float>(pO0, jL);     float c01 = NativeMemory.At<float>(pO0, jL + 1L); float c02 = NativeMemory.At<float>(pO0, jL + 2L); float c03 = NativeMemory.At<float>(pO0, jL + 3L);
+                    float c10 = NativeMemory.At<float>(pO1, jL);     float c11 = NativeMemory.At<float>(pO1, jL + 1L); float c12 = NativeMemory.At<float>(pO1, jL + 2L); float c13 = NativeMemory.At<float>(pO1, jL + 3L);
+                    float c20 = NativeMemory.At<float>(pO2, jL);     float c21 = NativeMemory.At<float>(pO2, jL + 1L); float c22 = NativeMemory.At<float>(pO2, jL + 2L); float c23 = NativeMemory.At<float>(pO2, jL + 3L);
+                    float c30 = NativeMemory.At<float>(pO3, jL);     float c31 = NativeMemory.At<float>(pO3, jL + 1L); float c32 = NativeMemory.At<float>(pO3, jL + 2L); float c33 = NativeMemory.At<float>(pO3, jL + 3L);
+                    nint pB = bBaseP0 + (nint)(jL * 4L);
                     for (int dp = 0; dp < pLen; dp = dp + 1) {
-                        float a0 = sa0[dp];
-                        float a1 = sa1[dp];
-                        float a2 = sa2[dp];
-                        float a3 = sa3[dp];
-                        Span<float> b4 = new Span<float>(bPtr + (nint)(rowB * 4L), 4);
-                        float b0 = b4[0]; float b1 = b4[1]; float b2 = b4[2]; float b3 = b4[3];
+                        long dpL = (long)dp;
+                        float a0 = NativeMemory.At<float>(pA0, dpL);
+                        float a1 = NativeMemory.At<float>(pA1, dpL);
+                        float a2 = NativeMemory.At<float>(pA2, dpL);
+                        float a3 = NativeMemory.At<float>(pA3, dpL);
+                        float b0 = NativeMemory.At<float>(pB, 0L);
+                        float b1 = NativeMemory.At<float>(pB, 1L);
+                        float b2 = NativeMemory.At<float>(pB, 2L);
+                        float b3 = NativeMemory.At<float>(pB, 3L);
                         c00 = c00 + a0 * b0; c01 = c01 + a0 * b1; c02 = c02 + a0 * b2; c03 = c03 + a0 * b3;
                         c10 = c10 + a1 * b0; c11 = c11 + a1 * b1; c12 = c12 + a1 * b2; c13 = c13 + a1 * b3;
                         c20 = c20 + a2 * b0; c21 = c21 + a2 * b1; c22 = c22 + a2 * b2; c23 = c23 + a2 * b3;
                         c30 = c30 + a3 * b0; c31 = c31 + a3 * b1; c32 = c32 + a3 * b2; c33 = c33 + a3 * b3;
-                        rowB = rowB + (long)n;
+                        pB = pB + nBytes;
                     }
-                    o0[0] = c00; o0[1] = c01; o0[2] = c02; o0[3] = c03;
-                    o1[0] = c10; o1[1] = c11; o1[2] = c12; o1[3] = c13;
-                    o2[0] = c20; o2[1] = c21; o2[2] = c22; o2[3] = c23;
-                    o3[0] = c30; o3[1] = c31; o3[2] = c32; o3[3] = c33;
+                    NativeMemory.At<float>(pO0, jL) = c00; NativeMemory.At<float>(pO0, jL + 1L) = c01; NativeMemory.At<float>(pO0, jL + 2L) = c02; NativeMemory.At<float>(pO0, jL + 3L) = c03;
+                    NativeMemory.At<float>(pO1, jL) = c10; NativeMemory.At<float>(pO1, jL + 1L) = c11; NativeMemory.At<float>(pO1, jL + 2L) = c12; NativeMemory.At<float>(pO1, jL + 3L) = c13;
+                    NativeMemory.At<float>(pO2, jL) = c20; NativeMemory.At<float>(pO2, jL + 1L) = c21; NativeMemory.At<float>(pO2, jL + 2L) = c22; NativeMemory.At<float>(pO2, jL + 3L) = c23;
+                    NativeMemory.At<float>(pO3, jL) = c30; NativeMemory.At<float>(pO3, jL + 1L) = c31; NativeMemory.At<float>(pO3, jL + 2L) = c32; NativeMemory.At<float>(pO3, jL + 3L) = c33;
                 }
                 for (; j < n; j = j + 1) {
-                    float c0 = res[rowO0 + j];
-                    float c1 = res[rowO1 + j];
-                    float c2 = res[rowO2 + j];
-                    float c3 = res[rowO3 + j];
-                    long rowB = (long)p0 * (long)n + (long)j;
+                    long jL = (long)j;
+                    float c0 = NativeMemory.At<float>(pO0, jL);
+                    float c1 = NativeMemory.At<float>(pO1, jL);
+                    float c2 = NativeMemory.At<float>(pO2, jL);
+                    float c3 = NativeMemory.At<float>(pO3, jL);
+                    nint pB = bBaseP0 + (nint)(jL * 4L);
                     for (int dp = 0; dp < pLen; dp = dp + 1) {
-                        float bv = bd[(int)rowB];
-                        c0 = c0 + sa0[dp] * bv;
-                        c1 = c1 + sa1[dp] * bv;
-                        c2 = c2 + sa2[dp] * bv;
-                        c3 = c3 + sa3[dp] * bv;
-                        rowB = rowB + (long)n;
+                        long dpL = (long)dp;
+                        float bv = NativeMemory.At<float>(pB, 0L);
+                        c0 = c0 + NativeMemory.At<float>(pA0, dpL) * bv;
+                        c1 = c1 + NativeMemory.At<float>(pA1, dpL) * bv;
+                        c2 = c2 + NativeMemory.At<float>(pA2, dpL) * bv;
+                        c3 = c3 + NativeMemory.At<float>(pA3, dpL) * bv;
+                        pB = pB + nBytes;
                     }
-                    res[rowO0 + j] = c0;
-                    res[rowO1 + j] = c1;
-                    res[rowO2 + j] = c2;
-                    res[rowO3 + j] = c3;
+                    NativeMemory.At<float>(pO0, jL) = c0;
+                    NativeMemory.At<float>(pO1, jL) = c1;
+                    NativeMemory.At<float>(pO2, jL) = c2;
+                    NativeMemory.At<float>(pO3, jL) = c3;
                 }
             }
             for (; i < m; i = i + 1) {
-                int rowA = i * k;
-                Span<float> sa = new Span<float>(aPtr + (nint)((long)(rowA + p0) * 4L), pLen);
-                int rowO = i * n;
+                nint pA = aPtr + (nint)(((long)i * kL + (long)p0) * 4L);
+                nint pO = rPtr + (nint)((long)i * nL * 4L);
                 int j = 0;
                 for (; j + 3 < n; j = j + 4) {
-                    Span<float> o0 = new Span<float>(rPtr + (nint)((long)(rowO + j) * 4L), 4);
-                    float c0 = o0[0]; float c1 = o0[1]; float c2 = o0[2]; float c3 = o0[3];
-                    long rowB = (long)p0 * (long)n + (long)j;
+                    long jL = (long)j;
+                    float c0 = NativeMemory.At<float>(pO, jL); float c1 = NativeMemory.At<float>(pO, jL + 1L);
+                    float c2 = NativeMemory.At<float>(pO, jL + 2L); float c3 = NativeMemory.At<float>(pO, jL + 3L);
+                    nint pB = bBaseP0 + (nint)(jL * 4L);
                     for (int dp = 0; dp < pLen; dp = dp + 1) {
-                        float av = sa[dp];
-                        Span<float> b4 = new Span<float>(bPtr + (nint)(rowB * 4L), 4);
-                        c0 = c0 + av * b4[0]; c1 = c1 + av * b4[1];
-                        c2 = c2 + av * b4[2]; c3 = c3 + av * b4[3];
-                        rowB = rowB + (long)n;
+                        float av = NativeMemory.At<float>(pA, (long)dp);
+                        c0 = c0 + av * NativeMemory.At<float>(pB, 0L);
+                        c1 = c1 + av * NativeMemory.At<float>(pB, 1L);
+                        c2 = c2 + av * NativeMemory.At<float>(pB, 2L);
+                        c3 = c3 + av * NativeMemory.At<float>(pB, 3L);
+                        pB = pB + nBytes;
                     }
-                    o0[0] = c0; o0[1] = c1; o0[2] = c2; o0[3] = c3;
+                    NativeMemory.At<float>(pO, jL) = c0; NativeMemory.At<float>(pO, jL + 1L) = c1;
+                    NativeMemory.At<float>(pO, jL + 2L) = c2; NativeMemory.At<float>(pO, jL + 3L) = c3;
                 }
                 for (; j < n; j = j + 1) {
-                    float acc = res[rowO + j];
-                    long rowB = (long)p0 * (long)n + (long)j;
+                    long jL = (long)j;
+                    float acc = NativeMemory.At<float>(pO, jL);
+                    nint pB = bBaseP0 + (nint)(jL * 4L);
                     for (int dp = 0; dp < pLen; dp = dp + 1) {
-                        acc = acc + sa[dp] * bd[(int)rowB];
-                        rowB = rowB + (long)n;
+                        acc = acc + NativeMemory.At<float>(pA, (long)dp) * NativeMemory.At<float>(pB, 0L);
+                        pB = pB + nBytes;
                     }
-                    res[rowO + j] = acc;
+                    NativeMemory.At<float>(pO, jL) = acc;
                 }
             }
         }
-        return new Tensor(shape, res);
+        return Tensor.WrapUnchecked(shape, res);
     }
 
-    // 矩阵乘向量：结果[m] = a[m,k] · v[k]（4 行 × 4 路定长 Span 展开，消除内层边界检查并触发 SIMD FMA）。
+    // 矩阵乘向量：结果[m] = a[m,k] · v[k]（4 行 × 4 路指针直访展开，消除边界检查与 Span 构造）。
     public static Tensor MatVec(Tensor a, Tensor v) {
         if (a == null || v == null || a.data == null || v.data == null) {
             throw new ArgumentException("TensorMath.MatVec: null tensor");
@@ -332,16 +373,17 @@ public class TensorMath {
             throw new ArgumentException("TensorMath.MatVec: inner dimensions do not match");
         }
         List<int> shape = new List<int>();
+        shape.Reserve(1);
         shape.Add(m);
         float[] res = new float[m];
-        float[] ad = a.data;
-        float[] vd = v.data;
-        nint aPtr = (nint)ad;
-        nint vPtr = (nint)vd;
+        nint aPtr = (nint)a.data;
+        nint vPtr = (nint)v.data;
+        nint rPtr = (nint)res;
         int i = 0;
-        nint rowStride = (nint)((long)k * 4L);
+        long kL = (long)k;
+        nint rowStride = (nint)(kL * 4L);
         for (; i + 3 < m; i = i + 4) {
-            nint p0 = aPtr + (nint)((long)i * (long)k * 4L);
+            nint p0 = aPtr + (nint)((long)i * kL * 4L);
             nint p1 = p0 + rowStride;
             nint p2 = p1 + rowStride;
             nint p3 = p2 + rowStride;
@@ -351,76 +393,82 @@ public class TensorMath {
             float acc3 = 0.0f;
             int p = 0;
             for (; p + 3 < k; p = p + 4) {
-                nint off = (nint)((long)p * 4L);
-                Span<float> sv = new Span<float>(vPtr + off, 4);
-                Span<float> s0 = new Span<float>(p0 + off, 4);
-                Span<float> s1 = new Span<float>(p1 + off, 4);
-                Span<float> s2 = new Span<float>(p2 + off, 4);
-                Span<float> s3 = new Span<float>(p3 + off, 4);
-                float v0 = sv[0]; float v1 = sv[1]; float v2 = sv[2]; float v3 = sv[3];
-                acc0 = acc0 + (s0[0] * v0 + s0[1] * v1) + (s0[2] * v2 + s0[3] * v3);
-                acc1 = acc1 + (s1[0] * v0 + s1[1] * v1) + (s1[2] * v2 + s1[3] * v3);
-                acc2 = acc2 + (s2[0] * v0 + s2[1] * v1) + (s2[2] * v2 + s2[3] * v3);
-                acc3 = acc3 + (s3[0] * v0 + s3[1] * v1) + (s3[2] * v2 + s3[3] * v3);
+                long pL = (long)p;
+                float v0 = NativeMemory.At<float>(vPtr, pL);
+                float v1 = NativeMemory.At<float>(vPtr, pL + 1L);
+                float v2 = NativeMemory.At<float>(vPtr, pL + 2L);
+                float v3 = NativeMemory.At<float>(vPtr, pL + 3L);
+                acc0 = acc0 + (NativeMemory.At<float>(p0, pL) * v0 + NativeMemory.At<float>(p0, pL + 1L) * v1)
+                            + (NativeMemory.At<float>(p0, pL + 2L) * v2 + NativeMemory.At<float>(p0, pL + 3L) * v3);
+                acc1 = acc1 + (NativeMemory.At<float>(p1, pL) * v0 + NativeMemory.At<float>(p1, pL + 1L) * v1)
+                            + (NativeMemory.At<float>(p1, pL + 2L) * v2 + NativeMemory.At<float>(p1, pL + 3L) * v3);
+                acc2 = acc2 + (NativeMemory.At<float>(p2, pL) * v0 + NativeMemory.At<float>(p2, pL + 1L) * v1)
+                            + (NativeMemory.At<float>(p2, pL + 2L) * v2 + NativeMemory.At<float>(p2, pL + 3L) * v3);
+                acc3 = acc3 + (NativeMemory.At<float>(p3, pL) * v0 + NativeMemory.At<float>(p3, pL + 1L) * v1)
+                            + (NativeMemory.At<float>(p3, pL + 2L) * v2 + NativeMemory.At<float>(p3, pL + 3L) * v3);
             }
-            int rowA0 = i * k;
-            int rowA1 = rowA0 + k;
-            int rowA2 = rowA1 + k;
-            int rowA3 = rowA2 + k;
             for (; p < k; p = p + 1) {
-                float vp = vd[p];
-                acc0 = acc0 + ad[rowA0 + p] * vp;
-                acc1 = acc1 + ad[rowA1 + p] * vp;
-                acc2 = acc2 + ad[rowA2 + p] * vp;
-                acc3 = acc3 + ad[rowA3 + p] * vp;
+                long pL = (long)p;
+                float vp = NativeMemory.At<float>(vPtr, pL);
+                acc0 = acc0 + NativeMemory.At<float>(p0, pL) * vp;
+                acc1 = acc1 + NativeMemory.At<float>(p1, pL) * vp;
+                acc2 = acc2 + NativeMemory.At<float>(p2, pL) * vp;
+                acc3 = acc3 + NativeMemory.At<float>(p3, pL) * vp;
             }
-            res[i] = acc0;
-            res[i + 1] = acc1;
-            res[i + 2] = acc2;
-            res[i + 3] = acc3;
+            long iL = (long)i;
+            NativeMemory.At<float>(rPtr, iL) = acc0;
+            NativeMemory.At<float>(rPtr, iL + 1L) = acc1;
+            NativeMemory.At<float>(rPtr, iL + 2L) = acc2;
+            NativeMemory.At<float>(rPtr, iL + 3L) = acc3;
         }
         for (; i < m; i = i + 1) {
-            int rowA = i * k;
-            nint p0 = aPtr + (nint)((long)rowA * 4L);
+            nint p0 = aPtr + (nint)((long)i * kL * 4L);
             float acc = 0.0f;
             int p = 0;
             for (; p + 3 < k; p = p + 4) {
-                nint off = (nint)((long)p * 4L);
-                Span<float> sv = new Span<float>(vPtr + off, 4);
-                Span<float> s0 = new Span<float>(p0 + off, 4);
-                acc = acc + (s0[0] * sv[0] + s0[1] * sv[1]) + (s0[2] * sv[2] + s0[3] * sv[3]);
+                long pL = (long)p;
+                acc = acc + (NativeMemory.At<float>(p0, pL) * NativeMemory.At<float>(vPtr, pL)
+                           + NativeMemory.At<float>(p0, pL + 1L) * NativeMemory.At<float>(vPtr, pL + 1L))
+                          + (NativeMemory.At<float>(p0, pL + 2L) * NativeMemory.At<float>(vPtr, pL + 2L)
+                           + NativeMemory.At<float>(p0, pL + 3L) * NativeMemory.At<float>(vPtr, pL + 3L));
             }
-            for (; p < k; p = p + 1) { acc = acc + ad[rowA + p] * vd[p]; }
-            res[i] = acc;
+            for (; p < k; p = p + 1) {
+                long pL = (long)p;
+                acc = acc + NativeMemory.At<float>(p0, pL) * NativeMemory.At<float>(vPtr, pL);
+            }
+            NativeMemory.At<float>(rPtr, (long)i) = acc;
         }
-        return new Tensor(shape, res);
+        return Tensor.WrapUnchecked(shape, res);
     }
 
-    // 一维点积（8 路定长 Span 展开 + 双累加链打破 FMA 依赖）。
+    // 一维点积（8 路指针直访展开 + 独立累加链打破 FMA 依赖）。
     public static float Dot(Tensor a, Tensor b) {
         int n = TensorMath.RequireSameCount(a, b);
-        float[] ad = a.data;
-        float[] bd = b.data;
-        nint ap = (nint)ad;
-        nint bp = (nint)bd;
+        nint ap = (nint)a.data;
+        nint bp = (nint)b.data;
         float s0 = 0.0f; float s1 = 0.0f; float s2 = 0.0f; float s3 = 0.0f;
         float s4 = 0.0f; float s5 = 0.0f; float s6 = 0.0f; float s7 = 0.0f;
         int i = 0;
         for (; i + 7 < n; i = i + 8) {
-            nint off = (nint)((long)i * 4L);
-            Span<float> sa = new Span<float>(ap + off, 8);
-            Span<float> sb = new Span<float>(bp + off, 8);
-            s0 = s0 + sa[0] * sb[0]; s1 = s1 + sa[1] * sb[1];
-            s2 = s2 + sa[2] * sb[2]; s3 = s3 + sa[3] * sb[3];
-            s4 = s4 + sa[4] * sb[4]; s5 = s5 + sa[5] * sb[5];
-            s6 = s6 + sa[6] * sb[6]; s7 = s7 + sa[7] * sb[7];
+            long i0 = (long)i;
+            s0 = s0 + NativeMemory.At<float>(ap, i0)     * NativeMemory.At<float>(bp, i0);
+            s1 = s1 + NativeMemory.At<float>(ap, i0 + 1L) * NativeMemory.At<float>(bp, i0 + 1L);
+            s2 = s2 + NativeMemory.At<float>(ap, i0 + 2L) * NativeMemory.At<float>(bp, i0 + 2L);
+            s3 = s3 + NativeMemory.At<float>(ap, i0 + 3L) * NativeMemory.At<float>(bp, i0 + 3L);
+            s4 = s4 + NativeMemory.At<float>(ap, i0 + 4L) * NativeMemory.At<float>(bp, i0 + 4L);
+            s5 = s5 + NativeMemory.At<float>(ap, i0 + 5L) * NativeMemory.At<float>(bp, i0 + 5L);
+            s6 = s6 + NativeMemory.At<float>(ap, i0 + 6L) * NativeMemory.At<float>(bp, i0 + 6L);
+            s7 = s7 + NativeMemory.At<float>(ap, i0 + 7L) * NativeMemory.At<float>(bp, i0 + 7L);
         }
         float acc = ((s0 + s1) + (s2 + s3)) + ((s4 + s5) + (s6 + s7));
-        for (; i < n; i = i + 1) { acc = acc + ad[i] * bd[i]; }
+        for (; i < n; i = i + 1) {
+            long il = (long)i;
+            acc = acc + NativeMemory.At<float>(ap, il) * NativeMemory.At<float>(bp, il);
+        }
         return acc;
     }
 
-    // 右操作数转置矩阵乘：left[m,k] · right[n,k]ᵀ -> [m,n]（4 行 × 4 列分块 + 4 路定长 Span，将 right 访存减少 4 倍）。
+    // 右操作数转置矩阵乘：left[m,k] · right[n,k]ᵀ -> [m,n]（4 行 × 4 列分块 + 4 路指针直访展开，消除 Span 构造与边界检查）。
     public static Tensor MatMulRightTransposed(Tensor left, Tensor right) {
         if (left == null || right == null || left.data == null || right.data == null) {
             throw new ArgumentException("TensorMath.MatMulRightTransposed: null tensor");
@@ -439,162 +487,154 @@ public class TensorMath {
             throw new ArgumentException("TensorMath.MatMulRightTransposed: output size overflow");
         }
         List<int> shape = new List<int>();
+        shape.Reserve(2);
         shape.Add(m);
         shape.Add(n);
         float[] res = new float[(int)total];
-        float[] ld = left.data;
-        float[] rd = right.data;
-        nint lPtr = (nint)ld;
-        nint rPtr = (nint)rd;
-        nint kStride = (nint)((long)k * 4L);
+        nint lPtr = (nint)left.data;
+        nint rPtr = (nint)right.data;
+        nint oPtr = (nint)res;
+        long kL = (long)k;
+        long nL = (long)n;
+        nint kStride = (nint)(kL * 4L);
+        nint nStride = (nint)(nL * 4L);
         int i = 0;
         for (; i + 3 < m; i = i + 4) {
-            int rowL0 = i * k;
-            int rowL1 = rowL0 + k;
-            int rowL2 = rowL1 + k;
-            int rowL3 = rowL2 + k;
-            int rowO0 = i * n;
-            int rowO1 = rowO0 + n;
-            int rowO2 = rowO1 + n;
-            int rowO3 = rowO2 + n;
-            nint pL0 = lPtr + (nint)((long)rowL0 * 4L);
+            nint pL0 = lPtr + (nint)((long)i * kL * 4L);
             nint pL1 = pL0 + kStride;
             nint pL2 = pL1 + kStride;
             nint pL3 = pL2 + kStride;
+            nint pO0 = oPtr + (nint)((long)i * nL * 4L);
+            nint pO1 = pO0 + nStride;
+            nint pO2 = pO1 + nStride;
+            nint pO3 = pO2 + nStride;
             int j = 0;
             for (; j + 3 < n; j = j + 4) {
                 float c00 = 0.0f; float c01 = 0.0f; float c02 = 0.0f; float c03 = 0.0f;
                 float c10 = 0.0f; float c11 = 0.0f; float c12 = 0.0f; float c13 = 0.0f;
                 float c20 = 0.0f; float c21 = 0.0f; float c22 = 0.0f; float c23 = 0.0f;
                 float c30 = 0.0f; float c31 = 0.0f; float c32 = 0.0f; float c33 = 0.0f;
-                int baseR0 = j * k;
-                int baseR1 = baseR0 + k;
-                int baseR2 = baseR1 + k;
-                int baseR3 = baseR2 + k;
-                nint pR0 = rPtr + (nint)((long)baseR0 * 4L);
+                nint pR0 = rPtr + (nint)((long)j * kL * 4L);
                 nint pR1 = pR0 + kStride;
                 nint pR2 = pR1 + kStride;
                 nint pR3 = pR2 + kStride;
                 int p = 0;
                 for (; p + 3 < k; p = p + 4) {
-                    nint off = (nint)((long)p * 4L);
-                    Span<float> sl0 = new Span<float>(pL0 + off, 4);
-                    Span<float> sl1 = new Span<float>(pL1 + off, 4);
-                    Span<float> sl2 = new Span<float>(pL2 + off, 4);
-                    Span<float> sl3 = new Span<float>(pL3 + off, 4);
-                    Span<float> sr0 = new Span<float>(pR0 + off, 4);
-                    Span<float> sr1 = new Span<float>(pR1 + off, 4);
-                    Span<float> sr2 = new Span<float>(pR2 + off, 4);
-                    Span<float> sr3 = new Span<float>(pR3 + off, 4);
-                    float r00 = sr0[0]; float r01 = sr0[1]; float r02 = sr0[2]; float r03 = sr0[3];
-                    float r10 = sr1[0]; float r11 = sr1[1]; float r12 = sr1[2]; float r13 = sr1[3];
-                    float r20 = sr2[0]; float r21 = sr2[1]; float r22 = sr2[2]; float r23 = sr2[3];
-                    float r30 = sr3[0]; float r31 = sr3[1]; float r32 = sr3[2]; float r33 = sr3[3];
+                    long pL = (long)p;
+                    float r00 = NativeMemory.At<float>(pR0, pL); float r01 = NativeMemory.At<float>(pR0, pL + 1L); float r02 = NativeMemory.At<float>(pR0, pL + 2L); float r03 = NativeMemory.At<float>(pR0, pL + 3L);
+                    float r10 = NativeMemory.At<float>(pR1, pL); float r11 = NativeMemory.At<float>(pR1, pL + 1L); float r12 = NativeMemory.At<float>(pR1, pL + 2L); float r13 = NativeMemory.At<float>(pR1, pL + 3L);
+                    float r20 = NativeMemory.At<float>(pR2, pL); float r21 = NativeMemory.At<float>(pR2, pL + 1L); float r22 = NativeMemory.At<float>(pR2, pL + 2L); float r23 = NativeMemory.At<float>(pR2, pL + 3L);
+                    float r30 = NativeMemory.At<float>(pR3, pL); float r31 = NativeMemory.At<float>(pR3, pL + 1L); float r32 = NativeMemory.At<float>(pR3, pL + 2L); float r33 = NativeMemory.At<float>(pR3, pL + 3L);
 
-                    float x0 = sl0[0]; float x1 = sl0[1]; float x2 = sl0[2]; float x3 = sl0[3];
+                    float x0 = NativeMemory.At<float>(pL0, pL); float x1 = NativeMemory.At<float>(pL0, pL + 1L); float x2 = NativeMemory.At<float>(pL0, pL + 2L); float x3 = NativeMemory.At<float>(pL0, pL + 3L);
                     c00 = c00 + (x0 * r00 + x1 * r01) + (x2 * r02 + x3 * r03);
                     c01 = c01 + (x0 * r10 + x1 * r11) + (x2 * r12 + x3 * r13);
                     c02 = c02 + (x0 * r20 + x1 * r21) + (x2 * r22 + x3 * r23);
                     c03 = c03 + (x0 * r30 + x1 * r31) + (x2 * r32 + x3 * r33);
 
-                    x0 = sl1[0]; x1 = sl1[1]; x2 = sl1[2]; x3 = sl1[3];
+                    x0 = NativeMemory.At<float>(pL1, pL); x1 = NativeMemory.At<float>(pL1, pL + 1L); x2 = NativeMemory.At<float>(pL1, pL + 2L); x3 = NativeMemory.At<float>(pL1, pL + 3L);
                     c10 = c10 + (x0 * r00 + x1 * r01) + (x2 * r02 + x3 * r03);
                     c11 = c11 + (x0 * r10 + x1 * r11) + (x2 * r12 + x3 * r13);
                     c12 = c12 + (x0 * r20 + x1 * r21) + (x2 * r22 + x3 * r23);
                     c13 = c13 + (x0 * r30 + x1 * r31) + (x2 * r32 + x3 * r33);
 
-                    x0 = sl2[0]; x1 = sl2[1]; x2 = sl2[2]; x3 = sl2[3];
+                    x0 = NativeMemory.At<float>(pL2, pL); x1 = NativeMemory.At<float>(pL2, pL + 1L); x2 = NativeMemory.At<float>(pL2, pL + 2L); x3 = NativeMemory.At<float>(pL2, pL + 3L);
                     c20 = c20 + (x0 * r00 + x1 * r01) + (x2 * r02 + x3 * r03);
                     c21 = c21 + (x0 * r10 + x1 * r11) + (x2 * r12 + x3 * r13);
                     c22 = c22 + (x0 * r20 + x1 * r21) + (x2 * r22 + x3 * r23);
                     c23 = c23 + (x0 * r30 + x1 * r31) + (x2 * r32 + x3 * r33);
 
-                    x0 = sl3[0]; x1 = sl3[1]; x2 = sl3[2]; x3 = sl3[3];
+                    x0 = NativeMemory.At<float>(pL3, pL); x1 = NativeMemory.At<float>(pL3, pL + 1L); x2 = NativeMemory.At<float>(pL3, pL + 2L); x3 = NativeMemory.At<float>(pL3, pL + 3L);
                     c30 = c30 + (x0 * r00 + x1 * r01) + (x2 * r02 + x3 * r03);
                     c31 = c31 + (x0 * r10 + x1 * r11) + (x2 * r12 + x3 * r13);
                     c32 = c32 + (x0 * r20 + x1 * r21) + (x2 * r22 + x3 * r23);
                     c33 = c33 + (x0 * r30 + x1 * r31) + (x2 * r32 + x3 * r33);
                 }
                 for (; p < k; p = p + 1) {
-                    float r0 = rd[baseR0 + p]; float r1 = rd[baseR1 + p];
-                    float r2 = rd[baseR2 + p]; float r3 = rd[baseR3 + p];
-                    float lv0 = ld[rowL0 + p];
+                    long pL = (long)p;
+                    float r0 = NativeMemory.At<float>(pR0, pL); float r1 = NativeMemory.At<float>(pR1, pL);
+                    float r2 = NativeMemory.At<float>(pR2, pL); float r3 = NativeMemory.At<float>(pR3, pL);
+                    float lv0 = NativeMemory.At<float>(pL0, pL);
                     c00 = c00 + lv0 * r0; c01 = c01 + lv0 * r1; c02 = c02 + lv0 * r2; c03 = c03 + lv0 * r3;
-                    float lv1 = ld[rowL1 + p];
+                    float lv1 = NativeMemory.At<float>(pL1, pL);
                     c10 = c10 + lv1 * r0; c11 = c11 + lv1 * r1; c12 = c12 + lv1 * r2; c13 = c13 + lv1 * r3;
-                    float lv2 = ld[rowL2 + p];
+                    float lv2 = NativeMemory.At<float>(pL2, pL);
                     c20 = c20 + lv2 * r0; c21 = c21 + lv2 * r1; c22 = c22 + lv2 * r2; c23 = c23 + lv2 * r3;
-                    float lv3 = ld[rowL3 + p];
+                    float lv3 = NativeMemory.At<float>(pL3, pL);
                     c30 = c30 + lv3 * r0; c31 = c31 + lv3 * r1; c32 = c32 + lv3 * r2; c33 = c33 + lv3 * r3;
                 }
-                res[rowO0 + j] = c00; res[rowO0 + j + 1] = c01; res[rowO0 + j + 2] = c02; res[rowO0 + j + 3] = c03;
-                res[rowO1 + j] = c10; res[rowO1 + j + 1] = c11; res[rowO1 + j + 2] = c12; res[rowO1 + j + 3] = c13;
-                res[rowO2 + j] = c20; res[rowO2 + j + 1] = c21; res[rowO2 + j + 2] = c22; res[rowO2 + j + 3] = c23;
-                res[rowO3 + j] = c30; res[rowO3 + j + 1] = c31; res[rowO3 + j + 2] = c32; res[rowO3 + j + 3] = c33;
+                long jL = (long)j;
+                NativeMemory.At<float>(pO0, jL) = c00; NativeMemory.At<float>(pO0, jL + 1L) = c01; NativeMemory.At<float>(pO0, jL + 2L) = c02; NativeMemory.At<float>(pO0, jL + 3L) = c03;
+                NativeMemory.At<float>(pO1, jL) = c10; NativeMemory.At<float>(pO1, jL + 1L) = c11; NativeMemory.At<float>(pO1, jL + 2L) = c12; NativeMemory.At<float>(pO1, jL + 3L) = c13;
+                NativeMemory.At<float>(pO2, jL) = c20; NativeMemory.At<float>(pO2, jL + 1L) = c21; NativeMemory.At<float>(pO2, jL + 2L) = c22; NativeMemory.At<float>(pO2, jL + 3L) = c23;
+                NativeMemory.At<float>(pO3, jL) = c30; NativeMemory.At<float>(pO3, jL + 1L) = c31; NativeMemory.At<float>(pO3, jL + 2L) = c32; NativeMemory.At<float>(pO3, jL + 3L) = c33;
             }
             for (; j < n; j = j + 1) {
-                int baseR = j * k;
-                nint pR = rPtr + (nint)((long)baseR * 4L);
+                nint pR = rPtr + (nint)((long)j * kL * 4L);
                 float c0 = 0.0f; float c1 = 0.0f; float c2 = 0.0f; float c3 = 0.0f;
                 int p = 0;
                 for (; p + 3 < k; p = p + 4) {
-                    nint off = (nint)((long)p * 4L);
-                    Span<float> sr = new Span<float>(pR + off, 4);
-                    Span<float> sl0 = new Span<float>(pL0 + off, 4);
-                    Span<float> sl1 = new Span<float>(pL1 + off, 4);
-                    Span<float> sl2 = new Span<float>(pL2 + off, 4);
-                    Span<float> sl3 = new Span<float>(pL3 + off, 4);
-                    float r0 = sr[0]; float r1 = sr[1]; float r2 = sr[2]; float r3 = sr[3];
-                    c0 = c0 + (sl0[0] * r0 + sl0[1] * r1) + (sl0[2] * r2 + sl0[3] * r3);
-                    c1 = c1 + (sl1[0] * r0 + sl1[1] * r1) + (sl1[2] * r2 + sl1[3] * r3);
-                    c2 = c2 + (sl2[0] * r0 + sl2[1] * r1) + (sl2[2] * r2 + sl2[3] * r3);
-                    c3 = c3 + (sl3[0] * r0 + sl3[1] * r1) + (sl3[2] * r2 + sl3[3] * r3);
+                    long pL = (long)p;
+                    float r0 = NativeMemory.At<float>(pR, pL); float r1 = NativeMemory.At<float>(pR, pL + 1L);
+                    float r2 = NativeMemory.At<float>(pR, pL + 2L); float r3 = NativeMemory.At<float>(pR, pL + 3L);
+                    c0 = c0 + (NativeMemory.At<float>(pL0, pL) * r0 + NativeMemory.At<float>(pL0, pL + 1L) * r1)
+                            + (NativeMemory.At<float>(pL0, pL + 2L) * r2 + NativeMemory.At<float>(pL0, pL + 3L) * r3);
+                    c1 = c1 + (NativeMemory.At<float>(pL1, pL) * r0 + NativeMemory.At<float>(pL1, pL + 1L) * r1)
+                            + (NativeMemory.At<float>(pL1, pL + 2L) * r2 + NativeMemory.At<float>(pL1, pL + 3L) * r3);
+                    c2 = c2 + (NativeMemory.At<float>(pL2, pL) * r0 + NativeMemory.At<float>(pL2, pL + 1L) * r1)
+                            + (NativeMemory.At<float>(pL2, pL + 2L) * r2 + NativeMemory.At<float>(pL2, pL + 3L) * r3);
+                    c3 = c3 + (NativeMemory.At<float>(pL3, pL) * r0 + NativeMemory.At<float>(pL3, pL + 1L) * r1)
+                            + (NativeMemory.At<float>(pL3, pL + 2L) * r2 + NativeMemory.At<float>(pL3, pL + 3L) * r3);
                 }
                 for (; p < k; p = p + 1) {
-                    float rv = rd[baseR + p];
-                    c0 = c0 + ld[rowL0 + p] * rv;
-                    c1 = c1 + ld[rowL1 + p] * rv;
-                    c2 = c2 + ld[rowL2 + p] * rv;
-                    c3 = c3 + ld[rowL3 + p] * rv;
+                    long pL = (long)p;
+                    float rv = NativeMemory.At<float>(pR, pL);
+                    c0 = c0 + NativeMemory.At<float>(pL0, pL) * rv;
+                    c1 = c1 + NativeMemory.At<float>(pL1, pL) * rv;
+                    c2 = c2 + NativeMemory.At<float>(pL2, pL) * rv;
+                    c3 = c3 + NativeMemory.At<float>(pL3, pL) * rv;
                 }
-                res[rowO0 + j] = c0; res[rowO1 + j] = c1; res[rowO2 + j] = c2; res[rowO3 + j] = c3;
+                long jL = (long)j;
+                NativeMemory.At<float>(pO0, jL) = c0; NativeMemory.At<float>(pO1, jL) = c1;
+                NativeMemory.At<float>(pO2, jL) = c2; NativeMemory.At<float>(pO3, jL) = c3;
             }
         }
         for (; i < m; i = i + 1) {
-            int rowL = i * k;
-            int rowO = i * n;
-            nint pL = lPtr + (nint)((long)rowL * 4L);
+            nint pLRow = lPtr + (nint)((long)i * kL * 4L);
+            nint pORow = oPtr + (nint)((long)i * nL * 4L);
             for (int j = 0; j < n; j = j + 1) {
                 float acc = 0.0f;
-                int baseR = j * k;
-                nint pR = rPtr + (nint)((long)baseR * 4L);
+                nint pR = rPtr + (nint)((long)j * kL * 4L);
                 int p = 0;
                 for (; p + 3 < k; p = p + 4) {
-                    nint off = (nint)((long)p * 4L);
-                    Span<float> sl = new Span<float>(pL + off, 4);
-                    Span<float> sr = new Span<float>(pR + off, 4);
-                    acc = acc + (sl[0] * sr[0] + sl[1] * sr[1]) + (sl[2] * sr[2] + sl[3] * sr[3]);
+                    long pL = (long)p;
+                    acc = acc + (NativeMemory.At<float>(pLRow, pL) * NativeMemory.At<float>(pR, pL)
+                               + NativeMemory.At<float>(pLRow, pL + 1L) * NativeMemory.At<float>(pR, pL + 1L))
+                              + (NativeMemory.At<float>(pLRow, pL + 2L) * NativeMemory.At<float>(pR, pL + 2L)
+                               + NativeMemory.At<float>(pLRow, pL + 3L) * NativeMemory.At<float>(pR, pL + 3L));
                 }
                 for (; p < k; p = p + 1) {
-                    acc = acc + ld[rowL + p] * rd[baseR + p];
+                    long pL = (long)p;
+                    acc = acc + NativeMemory.At<float>(pLRow, pL) * NativeMemory.At<float>(pR, pL);
                 }
-                res[rowO + j] = acc;
+                NativeMemory.At<float>(pORow, (long)j) = acc;
             }
         }
-        return new Tensor(shape, res);
+        return Tensor.WrapUnchecked(shape, res);
     }
 
     // ---- 归一化与激活 ----
 
     private static void SoftmaxSlice(Tensor src, float[] dst, int rowBase, int count) {
         if (count <= 0) { return; }
-        float[] sd = src.data;
-        float max = sd[rowBase];
+        nint sp = (nint)src.data + (nint)((long)rowBase * 4L);
+        nint dp = (nint)dst + (nint)((long)rowBase * 4L);
+        float max = NativeMemory.At<float>(sp, 0L);
         for (int i = 0; i < count; i = i + 1) {
-            float v = sd[rowBase + i];
+            float v = NativeMemory.At<float>(sp, (long)i);
             if (v != v) {
                 float nan = 0.0f / 0.0f;
-                for (int j = 0; j < count; j = j + 1) { dst[rowBase + j] = nan; }
+                for (int j = 0; j < count; j = j + 1) { NativeMemory.At<float>(dp, (long)j) = nan; }
                 return;
             }
             if (v > max) { max = v; }
@@ -602,30 +642,34 @@ public class TensorMath {
         if (max > 3.4028234e38f) {
             int infCount = 0;
             for (int i = 0; i < count; i = i + 1) {
-                if (sd[rowBase + i] > 3.4028234e38f) { infCount = infCount + 1; }
+                if (NativeMemory.At<float>(sp, (long)i) > 3.4028234e38f) { infCount = infCount + 1; }
             }
             float w = infCount > 0 ? (1.0f / (float)infCount) : 0.0f;
             for (int i = 0; i < count; i = i + 1) {
-                dst[rowBase + i] = sd[rowBase + i] > 3.4028234e38f ? w : 0.0f;
+                NativeMemory.At<float>(dp, (long)i) = NativeMemory.At<float>(sp, (long)i) > 3.4028234e38f ? w : 0.0f;
             }
             return;
         }
         if (max < -3.4028234e38f) {
             float u = 1.0f / (float)count;
-            for (int i = 0; i < count; i = i + 1) { dst[rowBase + i] = u; }
+            for (int i = 0; i < count; i = i + 1) { NativeMemory.At<float>(dp, (long)i) = u; }
             return;
         }
         double sum = 0.0;
+        double maxD = (double)max;
         for (int i = 0; i < count; i = i + 1) {
-            double e = Math.Exp((double)sd[rowBase + i] - (double)max);
-            dst[rowBase + i] = (float)e;
+            double e = Math.Exp((double)NativeMemory.At<float>(sp, (long)i) - maxD);
+            NativeMemory.At<float>(dp, (long)i) = (float)e;
             sum = sum + e;
         }
         if (!(sum > 0.0)) {
-            for (int i = 0; i < count; i = i + 1) { dst[rowBase + i] = 0.0f; }
+            for (int i = 0; i < count; i = i + 1) { NativeMemory.At<float>(dp, (long)i) = 0.0f; }
         } else {
             double invSum = 1.0 / sum;
-            for (int i = 0; i < count; i = i + 1) { dst[rowBase + i] = (float)((double)dst[rowBase + i] * invSum); }
+            for (int i = 0; i < count; i = i + 1) {
+                long il = (long)i;
+                NativeMemory.At<float>(dp, il) = (float)((double)NativeMemory.At<float>(dp, il) * invSum);
+            }
         }
     }
 
@@ -686,24 +730,31 @@ public class TensorMath {
         if (last <= 0 || xd.Length == 0) { return Tensor.WrapSameShape(x, res); }
         int rows = xd.Length / last;
         float[] wd = weight != null ? weight.data : null;
+        nint xp = (nint)xd;
+        nint rp = (nint)res;
+        nint wp = wd != null ? (nint)wd : (nint)0;
         double invLast = 1.0 / (double)last;
         double epsD = (double)eps;
+        long lastL = (long)last;
         for (int r = 0; r < rows; r = r + 1) {
-            int rowBase = r * last;
+            nint rowX = xp + (nint)((long)r * lastL * 4L);
+            nint rowR = rp + (nint)((long)r * lastL * 4L);
             double ss = 0.0;
             for (int i = 0; i < last; i = i + 1) {
-                double v = (double)xd[rowBase + i];
+                double v = (double)NativeMemory.At<float>(rowX, (long)i);
                 ss = ss + v * v;
             }
             double denom = Math.Sqrt(ss * invLast + epsD);
             float inv = denom > 0.0 ? (float)(1.0 / denom) : 0.0f;
             if (wd != null) {
                 for (int i = 0; i < last; i = i + 1) {
-                    res[rowBase + i] = xd[rowBase + i] * inv * wd[i];
+                    long il = (long)i;
+                    NativeMemory.At<float>(rowR, il) = NativeMemory.At<float>(rowX, il) * inv * NativeMemory.At<float>(wp, il);
                 }
             } else {
                 for (int i = 0; i < last; i = i + 1) {
-                    res[rowBase + i] = xd[rowBase + i] * inv;
+                    long il = (long)i;
+                    NativeMemory.At<float>(rowR, il) = NativeMemory.At<float>(rowX, il) * inv;
                 }
             }
         }
@@ -724,35 +775,45 @@ public class TensorMath {
         int rows = xd.Length / last;
         float[] wd = weight != null ? weight.data : null;
         float[] bd = bias != null ? bias.data : null;
+        nint xp = (nint)xd;
+        nint rp = (nint)res;
+        nint wp = wd != null ? (nint)wd : (nint)0;
+        nint bp = bd != null ? (nint)bd : (nint)0;
         double invLast = 1.0 / (double)last;
         double epsD = (double)eps;
+        long lastL = (long)last;
         for (int r = 0; r < rows; r = r + 1) {
-            int rowBase = r * last;
+            nint rowX = xp + (nint)((long)r * lastL * 4L);
+            nint rowR = rp + (nint)((long)r * lastL * 4L);
             double sum = 0.0;
-            for (int i = 0; i < last; i = i + 1) { sum = sum + (double)xd[rowBase + i]; }
+            for (int i = 0; i < last; i = i + 1) { sum = sum + (double)NativeMemory.At<float>(rowX, (long)i); }
             double mean = sum * invLast;
             double variance = 0.0;
             for (int i = 0; i < last; i = i + 1) {
-                double d = (double)xd[rowBase + i] - mean;
+                double d = (double)NativeMemory.At<float>(rowX, (long)i) - mean;
                 variance = variance + d * d;
             }
             double denom = Math.Sqrt(variance * invLast + epsD);
             double inv = denom > 0.0 ? (1.0 / denom) : 0.0;
             if (wd != null && bd != null) {
                 for (int i = 0; i < last; i = i + 1) {
-                    res[rowBase + i] = (float)(((double)xd[rowBase + i] - mean) * inv * (double)wd[i] + (double)bd[i]);
+                    long il = (long)i;
+                    NativeMemory.At<float>(rowR, il) = (float)(((double)NativeMemory.At<float>(rowX, il) - mean) * inv * (double)NativeMemory.At<float>(wp, il) + (double)NativeMemory.At<float>(bp, il));
                 }
             } else if (wd != null) {
                 for (int i = 0; i < last; i = i + 1) {
-                    res[rowBase + i] = (float)(((double)xd[rowBase + i] - mean) * inv * (double)wd[i]);
+                    long il = (long)i;
+                    NativeMemory.At<float>(rowR, il) = (float)(((double)NativeMemory.At<float>(rowX, il) - mean) * inv * (double)NativeMemory.At<float>(wp, il));
                 }
             } else if (bd != null) {
                 for (int i = 0; i < last; i = i + 1) {
-                    res[rowBase + i] = (float)(((double)xd[rowBase + i] - mean) * inv + (double)bd[i]);
+                    long il = (long)i;
+                    NativeMemory.At<float>(rowR, il) = (float)(((double)NativeMemory.At<float>(rowX, il) - mean) * inv + (double)NativeMemory.At<float>(bp, il));
                 }
             } else {
                 for (int i = 0; i < last; i = i + 1) {
-                    res[rowBase + i] = (float)(((double)xd[rowBase + i] - mean) * inv);
+                    long il = (long)i;
+                    NativeMemory.At<float>(rowR, il) = (float)(((double)NativeMemory.At<float>(rowX, il) - mean) * inv);
                 }
             }
         }
@@ -765,14 +826,17 @@ public class TensorMath {
         float[] xd = x.data;
         int n = xd.Length;
         float[] res = new float[n];
+        nint xp = (nint)xd;
+        nint rp = (nint)res;
         for (int i = 0; i < n; i = i + 1) {
-            float v = xd[i];
+            long il = (long)i;
+            float v = NativeMemory.At<float>(xp, il);
             if (v < -80.0f) {
-                res[i] = 0.0f;
+                NativeMemory.At<float>(rp, il) = 0.0f;
             } else if (v > 80.0f) {
-                res[i] = v;
+                NativeMemory.At<float>(rp, il) = v;
             } else {
-                res[i] = v / (1.0f + (float)Math.Exp((double)(-v)));
+                NativeMemory.At<float>(rp, il) = v / (1.0f + (float)Math.Exp((double)(-v)));
             }
         }
         return Tensor.WrapSameShape(x, res);
@@ -784,16 +848,19 @@ public class TensorMath {
         float[] xd = x.data;
         int n = xd.Length;
         float[] res = new float[n];
+        nint xp = (nint)xd;
+        nint rp = (nint)res;
         for (int i = 0; i < n; i = i + 1) {
-            double dv = (double)xd[i];
+            long il = (long)i;
+            double dv = (double)NativeMemory.At<float>(xp, il);
             if (dv > 20.0) {
-                res[i] = (float)dv;
+                NativeMemory.At<float>(rp, il) = (float)dv;
             } else if (dv < -20.0) {
-                res[i] = 0.0f;
+                NativeMemory.At<float>(rp, il) = 0.0f;
             } else {
                 double inner = 0.7978845608028654 * (dv + 0.044715 * dv * dv * dv);
                 double t = TensorMath.Tanh(inner);
-                res[i] = (float)(0.5 * dv * (1.0 + t));
+                NativeMemory.At<float>(rp, il) = (float)(0.5 * dv * (1.0 + t));
             }
         }
         return Tensor.WrapSameShape(x, res);
@@ -802,13 +869,15 @@ public class TensorMath {
     // SwiGLU：silu(gate) * up（单遍融合，省去中间 Tensor 分配与二次扫描）。
     public static Tensor SwiGLU(Tensor gate, Tensor up) {
         int n = TensorMath.RequireSameCount(gate, up);
-        float[] gd = gate.data;
-        float[] ud = up.data;
+        nint gp = (nint)gate.data;
+        nint up2 = (nint)up.data;
         float[] res = new float[n];
+        nint rp = (nint)res;
         for (int i = 0; i < n; i = i + 1) {
-            double v = (double)gd[i];
+            long il = (long)i;
+            double v = (double)NativeMemory.At<float>(gp, il);
             double s = v < -80.0 ? 0.0 : (v > 80.0 ? v : v / (1.0 + Math.Exp(-v)));
-            res[i] = (float)(s * (double)ud[i]);
+            NativeMemory.At<float>(rp, il) = (float)(s * (double)NativeMemory.At<float>(up2, il));
         }
         return Tensor.WrapSameShape(gate, res);
     }
@@ -832,6 +901,7 @@ public class TensorMath {
             throw new ArgumentException("TensorMath.GatherRows: output size overflow");
         }
         List<int> shape = new List<int>();
+        shape.Reserve(2);
         shape.Add(n);
         shape.Add(dim);
         float[] res = new float[(int)totalElems];
@@ -844,7 +914,7 @@ public class TensorMath {
                 Array.Copy(table.data, row * dim, res, i * dim, dim);
             }
         }
-        return new Tensor(shape, res);
+        return Tensor.WrapUnchecked(shape, res);
     }
 
     // 沿第 0 维拼接两个张量（双段整块 memcpy）。
@@ -883,7 +953,7 @@ public class TensorMath {
         if (elemsB > 0L) {
             Array.Copy(b.data, 0, res, (int)elemsA, (int)elemsB);
         }
-        return new Tensor(shape, res);
+        return Tensor.WrapUnchecked(shape, res);
     }
 
     // ---- 归约与取值 ----
@@ -894,10 +964,11 @@ public class TensorMath {
         float[] xd = x.data;
         int n = xd.Length;
         if (n == 0) { throw new ArgumentException("TensorMath.ArgMax: empty tensor"); }
+        nint xp = (nint)xd;
         int best = 0;
-        float bestVal = xd[0];
+        float bestVal = NativeMemory.At<float>(xp, 0L);
         for (int i = 1; i < n; i = i + 1) {
-            float v = xd[i];
+            float v = NativeMemory.At<float>(xp, (long)i);
             if (v != v) { continue; }
             if (bestVal != bestVal || v > bestVal) {
                 bestVal = v;
@@ -908,6 +979,7 @@ public class TensorMath {
     }
 
     // 堆序比较：在 TopK 小顶堆中，值更小（或 NaN）或（同值且下标更大）的元素优先级更低、居于堆顶以便被替换。
+    [AlwaysInline]
     private static bool TopKWorse(float va, int ia, float vb, int ib) {
         bool aNan = va != va;
         bool bNan = vb != vb;
@@ -916,26 +988,34 @@ public class TensorMath {
         return va < vb || (va == vb && ia > ib);
     }
 
-    private static void TopKSiftDown(float[] hVal, int[] hIdx, int size, int pos) {
-        float v = hVal[pos];
-        int id = hIdx[pos];
+    private static void TopKSiftDown(nint hvPtr, nint hiPtr, int size, int pos) {
+        float v = NativeMemory.At<float>(hvPtr, (long)pos);
+        int id = NativeMemory.At<int>(hiPtr, (long)pos);
         int half = size >> 1;
         while (pos < half) {
             int left = (pos << 1) + 1;
             int right = left + 1;
             int worst = left;
-            if (right < size && TensorMath.TopKWorse(hVal[right], hIdx[right], hVal[left], hIdx[left])) {
-                worst = right;
+            float wv = NativeMemory.At<float>(hvPtr, (long)left);
+            int wi = NativeMemory.At<int>(hiPtr, (long)left);
+            if (right < size) {
+                float rv = NativeMemory.At<float>(hvPtr, (long)right);
+                int ri = NativeMemory.At<int>(hiPtr, (long)right);
+                if (TensorMath.TopKWorse(rv, ri, wv, wi)) {
+                    worst = right;
+                    wv = rv;
+                    wi = ri;
+                }
             }
-            if (!TensorMath.TopKWorse(hVal[worst], hIdx[worst], v, id)) {
+            if (!TensorMath.TopKWorse(wv, wi, v, id)) {
                 break;
             }
-            hVal[pos] = hVal[worst];
-            hIdx[pos] = hIdx[worst];
+            NativeMemory.At<float>(hvPtr, (long)pos) = wv;
+            NativeMemory.At<int>(hiPtr, (long)pos) = wi;
             pos = worst;
         }
-        hVal[pos] = v;
-        hIdx[pos] = id;
+        NativeMemory.At<float>(hvPtr, (long)pos) = v;
+        NativeMemory.At<int>(hiPtr, (long)pos) = id;
     }
 
     // 前 k 大的下标（按值从大到小；同值按原下标升序；O(n log k) 小顶堆，O(k) 额外空间）。
@@ -952,35 +1032,43 @@ public class TensorMath {
         }
         float[] hVal = new float[k];
         int[] hIdx = new int[k];
+        nint xp = (nint)xd;
+        nint hvPtr = (nint)hVal;
+        nint hiPtr = (nint)hIdx;
         for (int i = 0; i < k; i = i + 1) {
-            hVal[i] = xd[i];
-            hIdx[i] = i;
+            NativeMemory.At<float>(hvPtr, (long)i) = NativeMemory.At<float>(xp, (long)i);
+            NativeMemory.At<int>(hiPtr, (long)i) = i;
         }
         for (int i = (k >> 1) - 1; i >= 0; i = i - 1) {
-            TensorMath.TopKSiftDown(hVal, hIdx, k, i);
+            TensorMath.TopKSiftDown(hvPtr, hiPtr, k, i);
         }
+        float topV = NativeMemory.At<float>(hvPtr, 0L);
+        int topI = NativeMemory.At<int>(hiPtr, 0L);
         for (int i = k; i < n; i = i + 1) {
-            float v = xd[i];
-            if (TensorMath.TopKWorse(hVal[0], hIdx[0], v, i)) {
-                hVal[0] = v;
-                hIdx[0] = i;
-                TensorMath.TopKSiftDown(hVal, hIdx, k, 0);
+            float v = NativeMemory.At<float>(xp, (long)i);
+            if (v > topV || (topV != topV && v == v) || (v == topV && topI > i)) {
+                NativeMemory.At<float>(hvPtr, 0L) = v;
+                NativeMemory.At<int>(hiPtr, 0L) = i;
+                TensorMath.TopKSiftDown(hvPtr, hiPtr, k, 0);
+                topV = NativeMemory.At<float>(hvPtr, 0L);
+                topI = NativeMemory.At<int>(hiPtr, 0L);
             }
         }
         int[] sorted = new int[k];
+        nint sp = (nint)sorted;
         int rem = k;
         for (int i = k - 1; i >= 0; i = i - 1) {
-            sorted[i] = hIdx[0];
+            NativeMemory.At<int>(sp, (long)i) = NativeMemory.At<int>(hiPtr, 0L);
             rem = rem - 1;
             if (rem > 0) {
-                hVal[0] = hVal[rem];
-                hIdx[0] = hIdx[rem];
-                TensorMath.TopKSiftDown(hVal, hIdx, rem, 0);
+                NativeMemory.At<float>(hvPtr, 0L) = NativeMemory.At<float>(hvPtr, (long)rem);
+                NativeMemory.At<int>(hiPtr, 0L) = NativeMemory.At<int>(hiPtr, (long)rem);
+                TensorMath.TopKSiftDown(hvPtr, hiPtr, rem, 0);
             }
         }
         List<int> res = new List<int>();
         res.Reserve(k);
-        for (int i = 0; i < k; i = i + 1) { res.Add(sorted[i]); }
+        for (int i = 0; i < k; i = i + 1) { res.Add(NativeMemory.At<int>(sp, (long)i)); }
         return res;
     }
 
@@ -989,8 +1077,9 @@ public class TensorMath {
         if (x == null || x.data == null) { throw new ArgumentException("TensorMath.Sum: null tensor"); }
         float[] xd = x.data;
         int n = xd.Length;
+        nint xp = (nint)xd;
         float acc = 0.0f;
-        for (int i = 0; i < n; i = i + 1) { acc = acc + xd[i]; }
+        for (int i = 0; i < n; i = i + 1) { acc = acc + NativeMemory.At<float>(xp, (long)i); }
         return acc;
     }
 
@@ -1014,9 +1103,10 @@ public class TensorMath {
         if (len <= 0 || start < 0 || start > xd.Length || len > xd.Length - start) {
             throw new ArgumentException("TensorMath.MaxOf: range out of bounds");
         }
-        float max = xd[start];
+        nint xp = (nint)xd + (nint)((long)start * 4L);
+        float max = NativeMemory.At<float>(xp, 0L);
         for (int i = 1; i < len; i = i + 1) {
-            float v = xd[start + i];
+            float v = NativeMemory.At<float>(xp, (long)i);
             if (v != v) { continue; }
             if (max != max || v > max) { max = v; }
         }
@@ -1024,6 +1114,7 @@ public class TensorMath {
     }
 
     // tanh（基于底层 Math.Exp，带饱和快速路防溢出）。
+    [AlwaysInline]
     public static double Tanh(double v) {
         if (v > 20.0) { return 1.0; }
         if (v < -20.0) { return -1.0; }

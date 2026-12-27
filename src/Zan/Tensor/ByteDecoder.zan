@@ -141,14 +141,27 @@ public class ByteDecoder {
         float[] attnBuf = new float[width];
         float[] resBuf = new float[width];
 
+        nint tokWPtr = (nint)tokW;
+        nint posWPtr = (nint)posW;
+        nint kCachePtr = (nint)kCache;
+        nint vCachePtr = (nint)vCache;
+        nint hBufPtr = (nint)hBuf;
+        nint qBufPtr = (nint)qBuf;
+        nint scoresPtr = (nint)scoresBuf;
+        nint attnPtr = (nint)attnBuf;
+        nint resPtr = (nint)resBuf;
+        nint lmWPtr = (nint)lmW;
+        long widthL = (long)width;
+
         // 1. Prefill: 填充提示词所有位置的 K/V 缓存；最后一个位置的 hidden 保留在 hBuf 供首步解码复用
         int promptLen = context.Count;
         for (int p = 0; p < promptLen; p = p + 1) {
             int tok = context[p];
-            int tBase = tok * width;
-            int pBase = p * width;
+            long tBase = (long)tok * widthL;
+            long pBase = (long)p * widthL;
             for (int j = 0; j < width; j = j + 1) {
-                hBuf[j] = tokW[tBase + j] + posW[pBase + j];
+                long jL = (long)j;
+                NativeMemory.At<float>(hBufPtr, jL) = NativeMemory.At<float>(tokWPtr, tBase + jL) + NativeMemory.At<float>(posWPtr, pBase + jL);
             }
             int kvBase = p * width;
             ByteDecoder.MatVecRowMajor(hBuf, kW, width, width, kCache, kvBase);
@@ -165,57 +178,63 @@ public class ByteDecoder {
             int visible = curPos + 1;
             float maxScore = 0.0f;
             for (int t = 0; t < visible; t = t + 1) {
-                int kOff = t * width;
+                long kOff = (long)t * widthL;
                 float dot = 0.0f;
                 for (int j = 0; j < width; j = j + 1) {
-                    dot = dot + qBuf[j] * kCache[kOff + j];
+                    dot = dot + NativeMemory.At<float>(qBufPtr, (long)j) * NativeMemory.At<float>(kCachePtr, kOff + (long)j);
                 }
                 float sc = dot * scale;
                 if ((BitConverter.SingleToInt32Bits(sc) & 2139095040) == 2139095040) {
                     throw new ArgumentException("non-finite byte decoder value in attention scores");
                 }
-                scoresBuf[t] = sc;
+                NativeMemory.At<float>(scoresPtr, (long)t) = sc;
                 if (t == 0 || sc > maxScore) { maxScore = sc; }
             }
 
             // 数值稳定 Softmax
             float sum = 0.0f;
             for (int t = 0; t < visible; t = t + 1) {
-                float e = (float)Math.Exp((double)(scoresBuf[t] - maxScore));
-                scoresBuf[t] = e;
+                float e = (float)Math.Exp((double)(NativeMemory.At<float>(scoresPtr, (long)t) - maxScore));
+                NativeMemory.At<float>(scoresPtr, (long)t) = e;
                 sum = sum + e;
             }
             if (sum == 0.0f) {
-                for (int t = 0; t < visible; t = t + 1) { scoresBuf[t] = 0.0f; }
+                for (int t = 0; t < visible; t = t + 1) { NativeMemory.At<float>(scoresPtr, (long)t) = 0.0f; }
             } else {
                 float invSum = 1.0f / sum;
-                for (int t = 0; t < visible; t = t + 1) { scoresBuf[t] = scoresBuf[t] * invSum; }
+                for (int t = 0; t < visible; t = t + 1) {
+                    long tL = (long)t;
+                    NativeMemory.At<float>(scoresPtr, tL) = NativeMemory.At<float>(scoresPtr, tL) * invSum;
+                }
             }
 
             // 加权求和 attended = sum_t probs[t] * vCache[t]
-            for (int j = 0; j < width; j = j + 1) { attnBuf[j] = 0.0f; }
+            for (int j = 0; j < width; j = j + 1) { NativeMemory.At<float>(attnPtr, (long)j) = 0.0f; }
             for (int t = 0; t < visible; t = t + 1) {
-                float prob = scoresBuf[t];
-                int vOff = t * width;
+                float prob = NativeMemory.At<float>(scoresPtr, (long)t);
+                long vOff = (long)t * widthL;
                 for (int j = 0; j < width; j = j + 1) {
-                    attnBuf[j] = attnBuf[j] + prob * vCache[vOff + j];
+                    long jL = (long)j;
+                    NativeMemory.At<float>(attnPtr, jL) = NativeMemory.At<float>(attnPtr, jL) + prob * NativeMemory.At<float>(vCachePtr, vOff + jL);
                 }
             }
 
             // 残差连接 residual = hBuf + attended @ attentionOutput^T
             ByteDecoder.MatVecRowMajor(attnBuf, oW, width, width, resBuf, 0);
             for (int j = 0; j < width; j = j + 1) {
-                resBuf[j] = hBuf[j] + resBuf[j];
+                long jL = (long)j;
+                NativeMemory.At<float>(resPtr, jL) = NativeMemory.At<float>(hBufPtr, jL) + NativeMemory.At<float>(resPtr, jL);
             }
 
             // 输出头投影 + argmax（同步校验所有 logits 有限性，保持与 Forward 语义一致）
             int best = 0;
             float bestLogit = 0.0f;
             for (int id = 0; id < ByteTokenizer.VocabSize; id = id + 1) {
-                int rOff = id * width;
+                long rOff = (long)id * widthL;
                 float logit = 0.0f;
                 for (int j = 0; j < width; j = j + 1) {
-                    logit = logit + resBuf[j] * lmW[rOff + j];
+                    long jL = (long)j;
+                    logit = logit + NativeMemory.At<float>(resPtr, jL) * NativeMemory.At<float>(lmWPtr, rOff + jL);
                 }
                 if ((BitConverter.SingleToInt32Bits(logit) & 2139095040) == 2139095040) {
                     throw new ArgumentException("non-finite byte decoder value in logits");
@@ -234,10 +253,11 @@ public class ByteDecoder {
 
             curPos = curPos + 1;
             if (generated.Count < maxNewTokens && curPos + 1 < ctxLimit) {
-                int tBase = best * width;
-                int pBase = curPos * width;
+                long tBase = (long)best * widthL;
+                long pBase = (long)curPos * widthL;
                 for (int j = 0; j < width; j = j + 1) {
-                    hBuf[j] = tokW[tBase + j] + posW[pBase + j];
+                    long jL = (long)j;
+                    NativeMemory.At<float>(hBufPtr, jL) = NativeMemory.At<float>(tokWPtr, tBase + jL) + NativeMemory.At<float>(posWPtr, pBase + jL);
                 }
                 int kvBase = curPos * width;
                 ByteDecoder.MatVecRowMajor(hBuf, kW, width, width, kCache, kvBase);
@@ -248,36 +268,42 @@ public class ByteDecoder {
     }
 
     private static void MatVecRowMajor(float[] x, float[] w, int outDim, int inDim, float[] dst, int dstOff) {
+        nint xp = (nint)x;
+        nint wp = (nint)w;
+        nint dp = (nint)dst + (nint)((long)dstOff * 4L);
+        long inL = (long)inDim;
         int r = 0;
         while (r + 3 < outDim) {
-            int o0 = r * inDim;
-            int o1 = o0 + inDim;
-            int o2 = o1 + inDim;
-            int o3 = o2 + inDim;
+            long o0 = (long)r * inL;
+            long o1 = o0 + inL;
+            long o2 = o1 + inL;
+            long o3 = o2 + inL;
             float s0 = 0.0f;
             float s1 = 0.0f;
             float s2 = 0.0f;
             float s3 = 0.0f;
             for (int j = 0; j < inDim; j = j + 1) {
-                float xj = x[j];
-                s0 = s0 + xj * w[o0 + j];
-                s1 = s1 + xj * w[o1 + j];
-                s2 = s2 + xj * w[o2 + j];
-                s3 = s3 + xj * w[o3 + j];
+                long jL = (long)j;
+                float xj = NativeMemory.At<float>(xp, jL);
+                s0 = s0 + xj * NativeMemory.At<float>(wp, o0 + jL);
+                s1 = s1 + xj * NativeMemory.At<float>(wp, o1 + jL);
+                s2 = s2 + xj * NativeMemory.At<float>(wp, o2 + jL);
+                s3 = s3 + xj * NativeMemory.At<float>(wp, o3 + jL);
             }
-            dst[dstOff + r] = s0;
-            dst[dstOff + r + 1] = s1;
-            dst[dstOff + r + 2] = s2;
-            dst[dstOff + r + 3] = s3;
+            NativeMemory.At<float>(dp, (long)r) = s0;
+            NativeMemory.At<float>(dp, (long)(r + 1)) = s1;
+            NativeMemory.At<float>(dp, (long)(r + 2)) = s2;
+            NativeMemory.At<float>(dp, (long)(r + 3)) = s3;
             r = r + 4;
         }
         while (r < outDim) {
-            int o0 = r * inDim;
+            long o0 = (long)r * inL;
             float s0 = 0.0f;
             for (int j = 0; j < inDim; j = j + 1) {
-                s0 = s0 + x[j] * w[o0 + j];
+                long jL = (long)j;
+                s0 = s0 + NativeMemory.At<float>(xp, jL) * NativeMemory.At<float>(wp, o0 + jL);
             }
-            dst[dstOff + r] = s0;
+            NativeMemory.At<float>(dp, (long)r) = s0;
             r = r + 1;
         }
     }
@@ -326,8 +352,11 @@ public class ByteDecoder {
     }
 
     private static void RequireFinite(Tensor tensor, string name) {
-        for (int i = 0; i < tensor.data.Length; i = i + 1) {
-            if ((BitConverter.SingleToInt32Bits(tensor.data[i]) & 2139095040) == 2139095040) {
+        float[] td = tensor.data;
+        int n = td.Length;
+        nint tp = (nint)td;
+        for (int i = 0; i < n; i = i + 1) {
+            if ((BitConverter.SingleToInt32Bits(NativeMemory.At<float>(tp, (long)i)) & 2139095040) == 2139095040) {
                 throw new ArgumentException("non-finite byte decoder value in " + name);
             }
         }
