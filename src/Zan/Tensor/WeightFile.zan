@@ -12,16 +12,16 @@ namespace Zan.Tensor;
 // 两种格式的 dtype 名汇到同一张表上，所以"解成一个 f32 张量"这件事
 // 两种格式走同一条路。
 public class WeightFile {
-    public string format;
-    public Dictionary<string, string> metadata;
-    public Dictionary<string, List<string>> metadataArrays;
-    public List<WeightTensorInfo> tensors;
+    public string format = "";
+    public Dictionary<string, string> metadata = new Dictionary<string, string>();
+    public Dictionary<string, List<string>> metadataArrays = new Dictionary<string, List<string>>();
+    public List<WeightTensorInfo> tensors = new List<WeightTensorInfo>();
 
-    private byte[] file;
+    private byte[] file = new byte[0];
     private long dataStart;
-    private Dictionary<string, WeightTensorInfo> tensorIndex;
+    private Dictionary<string, WeightTensorInfo> tensorIndex = new Dictionary<string, WeightTensorInfo>();
 
-    public static WeightFile Open(string path) {
+    public static WeightFile? Open(string path) {
         if (path == null || path.Length == 0) {
             throw new ArgumentException("WeightFile.Open: path cannot be empty");
         }
@@ -44,7 +44,7 @@ public class WeightFile {
     }
 
     // 从字节解析（测试与内存场景用；真实文件走 Open）。
-    public static WeightFile Load(byte[] bytes) {
+    public static WeightFile? Load(byte[] bytes) {
         if (bytes == null) {
             throw new ArgumentException("WeightFile.Load: bytes cannot be null");
         }
@@ -92,10 +92,10 @@ public class WeightFile {
     }
 
     // 张量目录（没有返回 null，O(1) 哈希查询）。
-    public WeightTensorInfo Info(string name) {
+    public WeightTensorInfo? Info(string name) {
         if (name == null) { return null; }
         if (this.tensorIndex != null) {
-            WeightTensorInfo found = null;
+            WeightTensorInfo found;
             if (this.tensorIndex.TryGetValue(name, out found)) { return found; }
             return null;
         }
@@ -115,15 +115,15 @@ public class WeightFile {
     }
 
     // 解出一个张量（没有返回 null）。
-    public Tensor Find(string name) {
-        WeightTensorInfo info = this.Info(name);
+    public Tensor? Find(string name) {
+        WeightTensorInfo? info = this.Info(name);
         if (info == null) { return null; }
         return this.Materialize(info);
     }
 
     // 解出一个张量（没有就抛）。
     public Tensor Require(string name) {
-        WeightTensorInfo info = this.Info(name);
+        WeightTensorInfo? info = this.Info(name);
         if (info == null) {
             throw new ArgumentException("no tensor named '" + name + "'");
         }

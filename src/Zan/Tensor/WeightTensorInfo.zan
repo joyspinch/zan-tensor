@@ -6,12 +6,12 @@ namespace Zan.Tensor;
 
 // 一个权重张量的描述（两种格式共用）。
 public class WeightTensorInfo {
-    public string name;
+    public string name = "";
     // 形状（第一维在最外层）。
-    public List<int> shape;
+    public List<int> shape = new List<int>();
     // dtype 名："F32" / "F16" / "BF16" / "Q4_0" ……（safetensors 用它自己的
     // 字符串："I8" / "U16" / "F64" / "BOOL" ……）。
-    public string dtype;
+    public string dtype = "";
     // GGUF 的 ggml 类型编号；safetensors 为 -1。
     public int ggmlType;
     // 数据区内的字节偏移。

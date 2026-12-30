@@ -12,8 +12,8 @@ public class TensorMath {
 
     public static Tensor Add(Tensor a, Tensor b) {
         int n = TensorMath.RequireSameCount(a, b);
-        float[] ad = a.data;
-        float[] bd = b.data;
+        float[]? ad = a.data;
+        float[]? bd = b.data;
         float[] res = new float[n];
         nint ap = (nint)ad;
         nint bp = (nint)bd;
@@ -39,8 +39,8 @@ public class TensorMath {
 
     public static Tensor Sub(Tensor a, Tensor b) {
         int n = TensorMath.RequireSameCount(a, b);
-        float[] ad = a.data;
-        float[] bd = b.data;
+        float[]? ad = a.data;
+        float[]? bd = b.data;
         float[] res = new float[n];
         nint ap = (nint)ad;
         nint bp = (nint)bd;
@@ -66,8 +66,8 @@ public class TensorMath {
 
     public static Tensor Mul(Tensor a, Tensor b) {
         int n = TensorMath.RequireSameCount(a, b);
-        float[] ad = a.data;
-        float[] bd = b.data;
+        float[]? ad = a.data;
+        float[]? bd = b.data;
         float[] res = new float[n];
         nint ap = (nint)ad;
         nint bp = (nint)bd;
@@ -93,8 +93,8 @@ public class TensorMath {
 
     public static Tensor Div(Tensor a, Tensor b) {
         int n = TensorMath.RequireSameCount(a, b);
-        float[] ad = a.data;
-        float[] bd = b.data;
+        float[]? ad = a.data;
+        float[]? bd = b.data;
         float[] res = new float[n];
         nint ap = (nint)ad;
         nint bp = (nint)bd;
@@ -121,8 +121,8 @@ public class TensorMath {
     // 逐元素乘标量。
     public static Tensor Scale(Tensor a, float factor) {
         if (a == null || a.data == null) { throw new ArgumentException("TensorMath.Scale: null tensor"); }
-        float[] ad = a.data;
-        int n = ad.Length;
+        float[]? ad = a.data;
+        int n = ad!.Length;
         float[] res = new float[n];
         nint ap = (nint)ad;
         nint rp = (nint)res;
@@ -147,8 +147,8 @@ public class TensorMath {
 
     public static Tensor Neg(Tensor a) {
         if (a == null || a.data == null) { throw new ArgumentException("TensorMath.Neg: null tensor"); }
-        float[] ad = a.data;
-        int n = ad.Length;
+        float[]? ad = a.data;
+        int n = ad!.Length;
         float[] res = new float[n];
         nint ap = (nint)ad;
         nint rp = (nint)res;
@@ -175,8 +175,8 @@ public class TensorMath {
     public static Tensor Clamp(Tensor a, float lo, float hi) {
         if (a == null || a.data == null) { throw new ArgumentException("TensorMath.Clamp: null tensor"); }
         if (lo > hi) { throw new ArgumentException("TensorMath.Clamp: lo > hi"); }
-        float[] ad = a.data;
-        int n = ad.Length;
+        float[]? ad = a.data;
+        int n = ad!.Length;
         float[] res = new float[n];
         nint ap = (nint)ad;
         nint rp = (nint)res;
@@ -193,8 +193,8 @@ public class TensorMath {
     // 原地累加：dst += src（Transformer 里累加残差用得多，省一次分配）。
     public static void AddInto(Tensor dst, Tensor src) {
         int n = TensorMath.RequireSameCount(dst, src);
-        float[] dd = dst.data;
-        float[] sd = src.data;
+        float[]? dd = dst.data;
+        float[]? sd = src.data;
         nint dp = (nint)dd;
         nint sp = (nint)sd;
         int i = 0;
@@ -220,7 +220,7 @@ public class TensorMath {
     // 矩阵乘：结果[m,n] = a[m,k] · b[k,n]。有加速后端就走后端。
     public static Tensor MatMul(Tensor a, Tensor b) {
         TensorMath.RequireMatrices(a, b);
-        IComputeBackend backend = ComputeBackendRegistry.Current();
+        IComputeBackend? backend = ComputeBackendRegistry.Current();
         if (backend != null && backend.IsAvailable()) {
             List<int> shape = new List<int>();
             shape.Add(a.Dim(0));
@@ -248,8 +248,8 @@ public class TensorMath {
         shape.Add(m);
         shape.Add(n);
         float[] res = new float[(int)total];
-        float[] ad = a.data;
-        float[] bd = b.data;
+        float[]? ad = a.data;
+        float[]? bd = b.data;
         nint aPtr = (nint)ad;
         nint bPtr = (nint)bd;
         nint rPtr = (nint)res;
@@ -725,11 +725,11 @@ public class TensorMath {
         if (!(eps >= 0.0f && eps <= 3.4028234e38f)) { throw new ArgumentException("TensorMath.RMSNorm: eps must be finite and >= 0"); }
         int last = x.Dim(x.Rank() - 1);
         TensorMath.RequireLastDimMatch("RMSNorm", "weight", weight, last);
-        float[] xd = x.data;
-        float[] res = new float[xd.Length];
-        if (last <= 0 || xd.Length == 0) { return Tensor.WrapSameShape(x, res); }
-        int rows = xd.Length / last;
-        float[] wd = weight != null ? weight.data : null;
+        float[]? xd = x.data;
+        float[] res = new float[xd!.Length];
+        if (last <= 0 || xd!.Length == 0) { return Tensor.WrapSameShape(x, res); }
+        int rows = xd!.Length / last;
+        float[]? wd = weight != null ? weight.data : null;
         nint xp = (nint)xd;
         nint rp = (nint)res;
         nint wp = wd != null ? (nint)wd : (nint)0;
@@ -769,12 +769,12 @@ public class TensorMath {
         int last = x.Dim(x.Rank() - 1);
         TensorMath.RequireLastDimMatch("LayerNorm", "weight", weight, last);
         TensorMath.RequireLastDimMatch("LayerNorm", "bias", bias, last);
-        float[] xd = x.data;
-        float[] res = new float[xd.Length];
-        if (last <= 0 || xd.Length == 0) { return Tensor.WrapSameShape(x, res); }
-        int rows = xd.Length / last;
-        float[] wd = weight != null ? weight.data : null;
-        float[] bd = bias != null ? bias.data : null;
+        float[]? xd = x.data;
+        float[] res = new float[xd!.Length];
+        if (last <= 0 || xd!.Length == 0) { return Tensor.WrapSameShape(x, res); }
+        int rows = xd!.Length / last;
+        float[]? wd = weight != null ? weight.data : null;
+        float[]? bd = bias != null ? bias.data : null;
         nint xp = (nint)xd;
         nint rp = (nint)res;
         nint wp = wd != null ? (nint)wd : (nint)0;
@@ -823,8 +823,8 @@ public class TensorMath {
     // SiLU：x · sigmoid(x)（极值溢出保护，常规区间保持 float32 精度）。
     public static Tensor SiLU(Tensor x) {
         if (x == null || x.data == null) { throw new ArgumentException("TensorMath.SiLU: null tensor"); }
-        float[] xd = x.data;
-        int n = xd.Length;
+        float[]? xd = x.data;
+        int n = xd!.Length;
         float[] res = new float[n];
         nint xp = (nint)xd;
         nint rp = (nint)res;
@@ -845,8 +845,8 @@ public class TensorMath {
     // GELU（tanh 近似，带饱和保护防 dv³ 溢出）。
     public static Tensor GELU(Tensor x) {
         if (x == null || x.data == null) { throw new ArgumentException("TensorMath.GELU: null tensor"); }
-        float[] xd = x.data;
-        int n = xd.Length;
+        float[]? xd = x.data;
+        int n = xd!.Length;
         float[] res = new float[n];
         nint xp = (nint)xd;
         nint rp = (nint)res;
@@ -961,8 +961,8 @@ public class TensorMath {
     // 最大值所在下标（第一处最大值；跳过 NaN 避免首元素为 NaN 遮蔽有限值）。
     public static int ArgMax(Tensor x) {
         if (x == null || x.data == null) { throw new ArgumentException("TensorMath.ArgMax: null tensor"); }
-        float[] xd = x.data;
-        int n = xd.Length;
+        float[]? xd = x.data;
+        int n = xd!.Length;
         if (n == 0) { throw new ArgumentException("TensorMath.ArgMax: empty tensor"); }
         nint xp = (nint)xd;
         int best = 0;
@@ -1021,8 +1021,8 @@ public class TensorMath {
     // 前 k 大的下标（按值从大到小；同值按原下标升序；O(n log k) 小顶堆，O(k) 额外空间）。
     public static List<int> TopK(Tensor x, int k) {
         if (x == null || x.data == null) { throw new ArgumentException("TensorMath.TopK: null tensor"); }
-        float[] xd = x.data;
-        int n = xd.Length;
+        float[]? xd = x.data;
+        int n = xd!.Length;
         if (k <= 0 || n == 0) { return new List<int>(); }
         if (k > n) { k = n; }
         if (k == 1) {
@@ -1075,8 +1075,8 @@ public class TensorMath {
     // 元素和。
     public static float Sum(Tensor x) {
         if (x == null || x.data == null) { throw new ArgumentException("TensorMath.Sum: null tensor"); }
-        float[] xd = x.data;
-        int n = xd.Length;
+        float[]? xd = x.data;
+        int n = xd!.Length;
         nint xp = (nint)xd;
         float acc = 0.0f;
         for (int i = 0; i < n; i = i + 1) { acc = acc + NativeMemory.At<float>(xp, (long)i); }
@@ -1086,7 +1086,7 @@ public class TensorMath {
     // 元素均值。
     public static float Mean(Tensor x) {
         if (x == null || x.data == null) { throw new ArgumentException("TensorMath.Mean: null tensor"); }
-        int n = x.data.Length;
+        int n = x.data!.Length;
         if (n == 0) { throw new ArgumentException("TensorMath.Mean: empty tensor"); }
         return TensorMath.Sum(x) / (float)n;
     }
@@ -1099,8 +1099,8 @@ public class TensorMath {
         if (x == null || x.data == null) {
             throw new ArgumentException("TensorMath.MaxOf: null tensor");
         }
-        float[] xd = x.data;
-        if (len <= 0 || start < 0 || start > xd.Length || len > xd.Length - start) {
+        float[]? xd = x.data;
+        if (len <= 0 || start < 0 || start > xd!.Length || len > xd!.Length - start) {
             throw new ArgumentException("TensorMath.MaxOf: range out of bounds");
         }
         nint xp = (nint)xd + (nint)((long)start * 4L);

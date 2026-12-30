@@ -17,9 +17,9 @@ namespace Zan.Tensor;
 public class GgufReader {
     public int version;
     public long tensorCount;
-    public Dictionary<string, string> metadata;
-    public Dictionary<string, List<string>> metadataArrays;
-    public List<WeightTensorInfo> tensors;
+    public Dictionary<string, string> metadata = new Dictionary<string, string>();
+    public Dictionary<string, List<string>> metadataArrays = new Dictionary<string, List<string>>();
+    public List<WeightTensorInfo> tensors = new List<WeightTensorInfo>();
     // 数据区起点（文件内绝对偏移）。
     public long dataStart;
 
@@ -65,7 +65,7 @@ public class GgufReader {
 
         // 数据区起点：按 general.alignment（默认 32，必须是 2 的幂且 <= 1 MiB）对齐。
         int alignment = 32;
-        string alignText = null;
+        string alignText;
         if (g.metadata.TryGetValue("general.alignment", out alignText)) {
             int parsedAlign = 0;
             if (!int.TryParse(alignText, out parsedAlign)

@@ -8,7 +8,7 @@ namespace Zan.Tensor;
 public class ComputeBackendRegistry {
     private static object backendLock = new object();
     // 当前后端（null 表示只用 CPU 参考实现）。
-    public static IComputeBackend backend;
+    public static IComputeBackend? backend;
 
     // 挂载后端。
     public static void Use(IComputeBackend b) {
@@ -25,7 +25,7 @@ public class ComputeBackendRegistry {
     }
 
     // 取当前后端（可能为 null）。
-    public static IComputeBackend Current() {
+    public static IComputeBackend? Current() {
         lock (ComputeBackendRegistry.backendLock) {
             return ComputeBackendRegistry.backend;
         }
@@ -33,7 +33,7 @@ public class ComputeBackendRegistry {
 
     // 诊断用：当前实际生效的后端名。
     public static string ActiveName() {
-        IComputeBackend b = ComputeBackendRegistry.Current();
+        IComputeBackend? b = ComputeBackendRegistry.Current();
         if (b == null) { return "cpu"; }
         string name = b.Name();
         if (name == null) { name = ""; }

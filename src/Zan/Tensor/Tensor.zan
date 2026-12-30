@@ -14,18 +14,18 @@ namespace Zan.Tensor;
 // 的元素总数按 1 计。
 public class Tensor {
     // 各维长度（第一维在最外层）。
-    public List<int> shape;
+    public List<int>? shape;
     // 行主序数据，长度 = 元素总数。
-    public float[] data;
+    public float[]? data;
 
-    public Tensor(List<int> shape, float[] data) {
+    public Tensor(List<int> shape, float[]? data) {
         this.shape = new List<int>();
         long totalL = 1L;
         if (shape != null) {
             for (int i = 0; i < shape.Count; i = i + 1) {
                 int d = shape[i];
                 if (d < 0) { throw new ArgumentException("Tensor: negative dimension " + Convert.ToString(d)); }
-                this.shape.Add(d);
+                this.shape!.Add(d);
                 if (d > 0 && totalL > 2147483647L / (long)d) {
                     throw new ArgumentException("Tensor: shape element count overflow");
                 }
@@ -101,12 +101,12 @@ public class Tensor {
 
     // 维数。
     public int Rank() {
-        return this.shape.Count;
+        return this.shape!.Count;
     }
 
     // 某一维的长度。
     public int Dim(int axis) {
-        if (axis < 0 || axis >= this.shape.Count) {
+        if (axis < 0 || axis >= this.shape!.Count) {
             throw new ArgumentException("Tensor: axis " + Convert.ToString(axis) + " out of range");
         }
         return this.shape[axis];
@@ -114,13 +114,13 @@ public class Tensor {
 
     // 元素总数。
     public int Count() {
-        return this.data.Length;
+        return this.data!.Length;
     }
 
     // 形状副本。
     public List<int> Shape() {
         List<int> copy = new List<int>();
-        for (int i = 0; i < this.shape.Count; i = i + 1) { copy.Add(this.shape[i]); }
+        for (int i = 0; i < this.shape!.Count; i = i + 1) { copy.Add(this.shape[i]); }
         return copy;
     }
 
@@ -136,12 +136,12 @@ public class Tensor {
 
     // 多维下标 → 行主序下标。idx 的长度要等于维数。
     public int OffsetOf(List<int> idx) {
-        if (idx == null || idx.Count != this.shape.Count) {
+        if (idx == null || idx.Count != this.shape!.Count) {
             throw new ArgumentException("Tensor: index rank does not match tensor rank");
         }
         int offset = 0;
         int stride = 1;
-        for (int i = this.shape.Count - 1; i >= 0; i = i - 1) {
+        for (int i = this.shape!.Count - 1; i >= 0; i = i - 1) {
             int k = idx[i];
             if (k < 0 || k >= this.shape[i]) {
                 throw new ArgumentException("Tensor: index out of range at axis " + Convert.ToString(i));
@@ -154,7 +154,7 @@ public class Tensor {
 
     // 深拷贝（整块 Array.Copy，零逐元素循环）。
     public Tensor Clone() {
-        int n = this.data.Length;
+        int n = this.data!.Length;
         float[] buf = new float[n];
         if (n > 0) {
             Array.Copy(this.data, 0, buf, 0, n);
@@ -170,8 +170,8 @@ public class Tensor {
 
     // 二维转置：返回新张量（16x16 分块 + 指针直访消边界检查），形状 (m,n) → (n,m)。
     public Tensor Transpose2D() {
-        if (this.shape.Count != 2) {
-            throw new ArgumentException("Tensor.Transpose2D: rank " + Convert.ToString(this.shape.Count) + " != 2");
+        if (this.shape!.Count != 2) {
+            throw new ArgumentException("Tensor.Transpose2D: rank " + Convert.ToString(this.shape!.Count) + " != 2");
         }
         int m = this.shape[0];
         int n = this.shape[1];
@@ -184,7 +184,7 @@ public class Tensor {
         outShape.Add(n);
         outShape.Add(m);
         float[] res = new float[(int)total];
-        float[] src = this.data;
+        float[]? src = this.data;
         nint sp = (nint)src;
         nint dp = (nint)res;
         long mL = (long)m;
@@ -209,7 +209,7 @@ public class Tensor {
 
     // 沿某一维切一段（按连续块 memcpy）。start 允许为负（从末尾数）。
     public Tensor Slice(int axis, int start, int len) {
-        if (axis < 0 || axis >= this.shape.Count) {
+        if (axis < 0 || axis >= this.shape!.Count) {
             throw new ArgumentException("Tensor.Slice: axis out of range");
         }
         int dim = this.shape[axis];
@@ -226,7 +226,7 @@ public class Tensor {
             outerL = outerL * (long)d;
         }
         long innerL = 1L;
-        for (int i = axis + 1; i < this.shape.Count; i = i + 1) {
+        for (int i = axis + 1; i < this.shape!.Count; i = i + 1) {
             int d = this.shape[i];
             if (d > 0 && innerL > 2147483647L / (long)d) {
                 throw new ArgumentException("Tensor.Slice: inner size overflow");
@@ -263,12 +263,12 @@ public class Tensor {
     public string ToString() {
         StringBuilder sb = new StringBuilder();
         sb.Append("shape[");
-        for (int i = 0; i < this.shape.Count; i = i + 1) {
+        for (int i = 0; i < this.shape!.Count; i = i + 1) {
             if (i > 0) { sb.Append(","); }
             sb.Append(Convert.ToString(this.shape[i]));
         }
         sb.Append("] = [");
-        int n = this.data.Length;
+        int n = this.data!.Length;
         int shown = n < 8 ? n : 8;
         for (int i = 0; i < shown; i = i + 1) {
             if (i > 0) { sb.Append(", "); }

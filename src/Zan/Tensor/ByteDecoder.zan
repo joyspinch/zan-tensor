@@ -25,21 +25,21 @@ public class ByteDecoder {
 
     public int ContextLength { get { return this.positionEmbedding.Dim(0); } }
 
-    private ByteDecoder(WeightFile weights) {
+    private ByteDecoder(WeightFile? weights) {
         WeightTensorInfo token = ByteDecoder.MatrixInfo(weights, ByteDecoder.TokenWeight);
-        WeightTensorInfo position = ByteDecoder.MatrixInfo(weights, ByteDecoder.PositionWeight);
+        WeightTensorInfo position = ByteDecoder.MatrixInfo(weights!, ByteDecoder.PositionWeight);
         int width = token.shape[1];
         int context = position.shape[0];
         if (width < 1 || width > ByteDecoder.MaxWidth || context < 1 || context > ByteDecoder.MaxContext) {
             throw new ArgumentException("byte decoder width or context length is out of range");
         }
         this.tokenEmbedding = ByteDecoder.ReadMatrix(weights, ByteDecoder.TokenWeight, ByteTokenizer.VocabSize, width);
-        this.positionEmbedding = ByteDecoder.ReadMatrix(weights, ByteDecoder.PositionWeight, context, width);
-        this.query = ByteDecoder.ReadMatrix(weights, "attention.query.weight", width, width);
-        this.key = ByteDecoder.ReadMatrix(weights, "attention.key.weight", width, width);
-        this.value = ByteDecoder.ReadMatrix(weights, "attention.value.weight", width, width);
-        this.attentionOutput = ByteDecoder.ReadMatrix(weights, "attention.output.weight", width, width);
-        this.output = ByteDecoder.ReadMatrix(weights, "lm_head.weight", ByteTokenizer.VocabSize, width);
+        this.positionEmbedding = ByteDecoder.ReadMatrix(weights!, ByteDecoder.PositionWeight, context, width);
+        this.query = ByteDecoder.ReadMatrix(weights!, "attention.query.weight", width, width);
+        this.key = ByteDecoder.ReadMatrix(weights!, "attention.key.weight", width, width);
+        this.value = ByteDecoder.ReadMatrix(weights!, "attention.value.weight", width, width);
+        this.attentionOutput = ByteDecoder.ReadMatrix(weights!, "attention.output.weight", width, width);
+        this.output = ByteDecoder.ReadMatrix(weights!, "lm_head.weight", ByteTokenizer.VocabSize, width);
         this.scoreScale = (float)(1.0 / Math.Sqrt((double)width));
     }
 
@@ -66,10 +66,10 @@ public class ByteDecoder {
         if (headerSize < 1L || headerSize > ByteDecoder.MaxHeaderBytes || headerSize > bytes.Length - 8) {
             throw new ArgumentException("byte decoder safetensors header length is out of range");
         }
-        WeightFile weights = WeightFile.Load(bytes);
+        WeightFile? weights = WeightFile.Load(bytes);
         string architecture = "";
-        weights.metadata.TryGetValue("architecture", out architecture);
-        if (architecture != ByteDecoder.Architecture || weights.tensors.Count != 7) {
+        weights!.metadata.TryGetValue("architecture", out architecture);
+        if (architecture != ByteDecoder.Architecture || weights!.tensors.Count != 7) {
             throw new ArgumentException("expected seven tensors for architecture " + ByteDecoder.Architecture);
         }
         ByteDecoder.ValidateDataLayout(weights, bytes.Length - 8 - headerSize);
@@ -124,13 +124,13 @@ public class ByteDecoder {
         int remaining = ctxLimit - context.Count;
         int maxSeq = maxNewTokens > remaining ? ctxLimit : (context.Count + maxNewTokens);
 
-        float[] tokW = this.tokenEmbedding.data;
-        float[] posW = this.positionEmbedding.data;
-        float[] qW = this.query.data;
-        float[] kW = this.key.data;
-        float[] vW = this.value.data;
-        float[] oW = this.attentionOutput.data;
-        float[] lmW = this.output.data;
+        float[]? tokW = this.tokenEmbedding.data;
+        float[]? posW = this.positionEmbedding.data;
+        float[]? qW = this.query.data;
+        float[]? kW = this.key.data;
+        float[]? vW = this.value.data;
+        float[]? oW = this.attentionOutput.data;
+        float[]? lmW = this.output.data;
         float scale = this.scoreScale;
 
         float[] kCache = new float[maxSeq * width];
@@ -165,14 +165,14 @@ public class ByteDecoder {
             }
             int kvBase = p * width;
             ByteDecoder.MatVecRowMajor(hBuf, kW, width, width, kCache, kvBase);
-            ByteDecoder.MatVecRowMajor(hBuf, vW, width, width, vCache, kvBase);
+            ByteDecoder.MatVecRowMajor(hBuf, vW!, width, width, vCache, kvBase);
         }
 
         // 2. Autoregressive decode loop (1 token/step using KV-Cache)
         int curPos = promptLen - 1;
         while (generated.Count < maxNewTokens && curPos + 1 < ctxLimit) {
             // 计算当前步 Q = hBuf @ query^T
-            ByteDecoder.MatVecRowMajor(hBuf, qW, width, width, qBuf, 0);
+            ByteDecoder.MatVecRowMajor(hBuf, qW!, width, width, qBuf, 0);
 
             // 计算因果注意力分数 scores[0..curPos] = (q · kCache[t]) * scale 并做有限性检查
             int visible = curPos + 1;
@@ -220,7 +220,7 @@ public class ByteDecoder {
             }
 
             // 残差连接 residual = hBuf + attended @ attentionOutput^T
-            ByteDecoder.MatVecRowMajor(attnBuf, oW, width, width, resBuf, 0);
+            ByteDecoder.MatVecRowMajor(attnBuf, oW!, width, width, resBuf, 0);
             for (int j = 0; j < width; j = j + 1) {
                 long jL = (long)j;
                 NativeMemory.At<float>(resPtr, jL) = NativeMemory.At<float>(hBufPtr, jL) + NativeMemory.At<float>(resPtr, jL);
@@ -260,14 +260,14 @@ public class ByteDecoder {
                     NativeMemory.At<float>(hBufPtr, jL) = NativeMemory.At<float>(tokWPtr, tBase + jL) + NativeMemory.At<float>(posWPtr, pBase + jL);
                 }
                 int kvBase = curPos * width;
-                ByteDecoder.MatVecRowMajor(hBuf, kW, width, width, kCache, kvBase);
-                ByteDecoder.MatVecRowMajor(hBuf, vW, width, width, vCache, kvBase);
+                ByteDecoder.MatVecRowMajor(hBuf, kW!, width, width, kCache, kvBase);
+                ByteDecoder.MatVecRowMajor(hBuf, vW!, width, width, vCache, kvBase);
             }
         }
         return generated;
     }
 
-    private static void MatVecRowMajor(float[] x, float[] w, int outDim, int inDim, float[] dst, int dstOff) {
+    private static void MatVecRowMajor(float[] x, float[]? w, int outDim, int inDim, float[] dst, int dstOff) {
         nint xp = (nint)x;
         nint wp = (nint)w;
         nint dp = (nint)dst + (nint)((long)dstOff * 4L);
@@ -312,8 +312,8 @@ public class ByteDecoder {
         return ByteTokenizer.Decode(this.GenerateTokens(prompt, maxNewTokens));
     }
 
-    private static WeightTensorInfo MatrixInfo(WeightFile weights, string name) {
-        WeightTensorInfo info = weights.Info(name);
+    private static WeightTensorInfo MatrixInfo(WeightFile? weights, string name) {
+        WeightTensorInfo? info = weights!.Info(name);
         if (info == null) { throw new ArgumentException("missing byte decoder tensor '" + name + "'"); }
         if (info.dtype != "F32" || info.shape.Count != 2) {
             throw new ArgumentException("expected an F32 matrix for byte decoder tensor '" + name + "'");
@@ -321,27 +321,27 @@ public class ByteDecoder {
         return info;
     }
 
-    private static Tensor ReadMatrix(WeightFile weights, string name, int rows, int columns) {
+    private static Tensor ReadMatrix(WeightFile? weights, string name, int rows, int columns) {
         WeightTensorInfo info = ByteDecoder.MatrixInfo(weights, name);
         if (info.shape[0] != rows || info.shape[1] != columns || info.byteLength != (long)rows * columns * 4L) {
             throw new ArgumentException("wrong shape or byte length for byte decoder tensor '" + name + "'");
         }
-        Tensor matrix = weights.Materialize(info);
+        Tensor matrix = weights!.Materialize(info);
         ByteDecoder.RequireFinite(matrix, name);
         return matrix;
     }
 
-    private static void ValidateDataLayout(WeightFile weights, long dataLength) {
+    private static void ValidateDataLayout(WeightFile? weights, long dataLength) {
         Dictionary<long, long> ends = new Dictionary<long, long>();
-        for (int i = 0; i < weights.tensors.Count; i = i + 1) {
-            WeightTensorInfo info = weights.tensors[i];
+        for (int i = 0; i < weights!.tensors.Count; i = i + 1) {
+            WeightTensorInfo info = weights!.tensors[i];
             if (info.byteLength == 0L || ends.ContainsKey(info.offset)) {
                 throw new ArgumentException("empty or overlapping byte decoder tensor data");
             }
             ends[info.offset] = info.offset + info.byteLength;
         }
         long cursor = 0L;
-        for (int i = 0; i < weights.tensors.Count; i = i + 1) {
+        for (int i = 0; i < weights!.tensors.Count; i = i + 1) {
             long nextCursor = 0L;
             if (!ends.TryGetValue(cursor, out nextCursor)) {
                 throw new ArgumentException("byte decoder tensor data must be contiguous and nonoverlapping");
@@ -352,8 +352,8 @@ public class ByteDecoder {
     }
 
     private static void RequireFinite(Tensor tensor, string name) {
-        float[] td = tensor.data;
-        int n = td.Length;
+        float[]? td = tensor.data;
+        int n = td!.Length;
         nint tp = (nint)td;
         for (int i = 0; i < n; i = i + 1) {
             if ((BitConverter.SingleToInt32Bits(NativeMemory.At<float>(tp, (long)i)) & 2139095040) == 2139095040) {

@@ -17,9 +17,9 @@ namespace Zan.Tensor;
 // 与 GGUF 不同：这里没有"量化类型"，dtype 是字符串。张量维度是**行主序**
 // 的常规顺序（与 GGUF 相同），不需要转置。
 public class SafeTensorsReader {
-    public Dictionary<string, string> metadata;
-    public Dictionary<string, List<string>> metadataArrays;
-    public List<WeightTensorInfo> tensors;
+    public Dictionary<string, string> metadata = new Dictionary<string, string>();
+    public Dictionary<string, List<string>> metadataArrays = new Dictionary<string, List<string>>();
+    public List<WeightTensorInfo> tensors = new List<WeightTensorInfo>();
     // 数据区起点（文件内绝对偏移）。
     public long dataStart;
     public long dataLength;
