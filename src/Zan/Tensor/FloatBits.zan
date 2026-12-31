@@ -11,7 +11,9 @@ public class FloatBits {
     // 32 位 IEEE-754 位型 → float（编译器内建 bitcast，零开销）。
     [AlwaysInline]
     public static float FromF32Bits(long bits) {
-        return BitConverter.Int32BitsToSingle((int)bits);
+        int signBit = -2147483647 - 1;
+        int i = (int)(bits & 0x7FFFFFFFL) | ((bits & 0x80000000L) != 0L ? signBit : 0);
+        return BitConverter.Int32BitsToSingle(i);
     }
 
     // 16 位 IEEE-754（半精度）位型 → float。
@@ -20,11 +22,12 @@ public class FloatBits {
         int sign = (bits >> 15) & 1;
         int exp = (bits >> 10) & 31;
         int mant = bits & 1023;
+        int signBit = -2147483647 - 1;
 
         // ±∞ / NaN
         if (exp == 31) {
             if (mant == 0) {
-                return sign == 1 ? BitConverter.Int32BitsToSingle((int)0xFF800000) : BitConverter.Int32BitsToSingle(0x7F800000);
+                return sign == 1 ? BitConverter.Int32BitsToSingle(-8388608) : BitConverter.Int32BitsToSingle(0x7F800000);
             }
             return BitConverter.Int32BitsToSingle(0x7FC00000);
         }
@@ -32,20 +35,22 @@ public class FloatBits {
         // 次正规数与 ±0.0
         if (exp == 0) {
             if (mant == 0) {
-                return sign == 1 ? BitConverter.Int32BitsToSingle((int)0x80000000) : 0.0f;
+                return sign == 1 ? BitConverter.Int32BitsToSingle(signBit) : 0.0f;
             }
             double v = (double)mant * 5.960464477539063e-8;
             return sign == 1 ? (float)(0.0 - v) : (float)v;
         }
 
-        // 规格化数：直接位移重编为 f32 位型（无浮点乘除、无内存分配）
-        int f32bits = (sign << 31) | ((exp + 112) << 23) | (mant << 13);
+        // 规格化数：直接位移重编为 f32 位型（无浮点乘除、无内存分配，-g 零溢出）
+        int f32bits = (sign != 0 ? signBit : 0) | ((exp + 112) << 23) | (mant << 13);
         return BitConverter.Int32BitsToSingle(f32bits);
     }
 
-    // bfloat16：位型就是 f32 的高 16 位（左移 16 位即得 f32 位型）。
+    // bfloat16：位型就是 f32 的高 16 位（左移 16 位即得 f32 位型，-g 零溢出）。
     [AlwaysInline]
     public static float FromBF16Bits(int bits) {
-        return BitConverter.Int32BitsToSingle(bits << 16);
+        int signBit = -2147483647 - 1;
+        int f32bits = ((bits & 0x7FFF) << 16) | ((bits & 0x8000) != 0 ? signBit : 0);
+        return BitConverter.Int32BitsToSingle(f32bits);
     }
 }
